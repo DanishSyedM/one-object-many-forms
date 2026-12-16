@@ -1,0 +1,159 @@
+{
+ "selection": "gain = mean over the 4 backbones of (fine-tuned - best baseline of that backbone; DINOv2: best of DINOv2/3DCE/SnD); top-n, one per scene / video / PODS category",
+ "scannet": {
+  "metric": "% of the 30 query matches correct (< 10 px), views B and C pooled",
+  "n_candidates": 87,
+  "mean": {
+   "dinov2_base": 33.4674,
+   "dinov2_3dce": 43.0651,
+   "dinov2_snd": 45.8812,
+   "dinov2_ours": 49.0421,
+   "dinov3_base": 35.249,
+   "dinov3_ours": 52.1456,
+   "vjepa21_base": 41.4751,
+   "vjepa21_ours": 52.1648,
+   "pe_spatial_base": 35.3448,
+   "pe_spatial_ours": 54.0613
+  },
+  "items": [
+   {
+    "id": "scene0783_00:120:1290:1515",
+    "name": "Lounge",
+    "where": "scene0783_00",
+    "score": {
+     "dinov2_base": 36.6667,
+     "dinov2_3dce": 55.0,
+     "dinov2_snd": 61.6667,
+     "dinov2_ours": 70.0,
+     "dinov3_base": 56.6667,
+     "dinov3_ours": 86.6667,
+     "vjepa21_base": 63.3333,
+     "vjepa21_ours": 71.6667,
+     "pe_spatial_base": 53.3333,
+     "pe_spatial_ours": 78.3333
+    }
+   },
+   {
+    "id": "scene0709_00:930:135:45",
+    "name": "Kitchen",
+    "where": "scene0709_00",
+    "score": {
+     "dinov2_base": 65.0,
+     "dinov2_3dce": 80.0,
+     "dinov2_snd": 83.3333,
+     "dinov2_ours": 93.3333,
+     "dinov3_base": 63.3333,
+     "dinov3_ours": 91.6667,
+     "vjepa21_base": 81.6667,
+     "vjepa21_ours": 93.3333,
+     "pe_spatial_base": 63.3333,
+     "pe_spatial_ours": 95.0
+    }
+   }
+  ]
+ },
+ "pods": {
+  "metric": "mask IoU of the protocol's predicted mask (released PODS code, largest region)",
+  "n_candidates": 280,
+  "mean": {
+   "dinov2_base": 0.6549,
+   "dinov2_3dce": 0.4521,
+   "dinov2_snd": 0.6189,
+   "dinov2_ours": 0.6838,
+   "dinov3_base": 0.6054,
+   "dinov3_ours": 0.6869,
+   "vjepa21_base": 0.3944,
+   "vjepa21_ours": 0.5401,
+   "pe_spatial_base": 0.573,
+   "pe_spatial_ours": 0.6707
+  },
+  "items": [
+   {
+    "id": "66:661",
+    "name": "Screwdriver",
+    "where": "screwdrivers_white_blue_top",
+    "score": {
+     "dinov2_base": 0.7401,
+     "dinov2_3dce": 0.4873,
+     "dinov2_snd": 0.6632,
+     "dinov2_ours": 0.9054,
+     "dinov3_base": 0.1733,
+     "dinov3_ours": 0.8784,
+     "vjepa21_base": 0.1978,
+     "vjepa21_ours": 0.8685,
+     "pe_spatial_base": 0.3781,
+     "pe_spatial_ours": 0.8631
+    }
+   },
+   {
+    "id": "54:99",
+    "name": "Bottle",
+    "where": "bottles_clear_white_top",
+    "score": {
+     "dinov2_base": 0.8734,
+     "dinov2_3dce": 0.1804,
+     "dinov2_snd": 0.8328,
+     "dinov2_ours": 0.9185,
+     "dinov3_base": 0.8787,
+     "dinov3_ours": 0.9472,
+     "vjepa21_base": 0.4021,
+     "vjepa21_ours": 0.8909,
+     "pe_spatial_base": 0.8782,
+     "pe_spatial_ours": 0.9219
+    }
+   }
+  ]
+ },
+ "tracking": {
+  "metric": "fraction of later GT-visible frames tracked within 8 px at 256x256 (TAP delta^8), mean over the card's points",
+  "n_candidates": 51,
+  "mean": {
+   "dinov2_base": 0.5673,
+   "dinov2_3dce": 0.6122,
+   "dinov2_snd": 0.5748,
+   "dinov2_ours": 0.6342,
+   "dinov3_base": 0.5899,
+   "dinov3_ours": 0.6426,
+   "vjepa21_base": 0.5821,
+   "vjepa21_ours": 0.643,
+   "pe_spatial_base": 0.5388,
+   "pe_spatial_ours": 0.6417
+  },
+  "items": [
+   {
+    "id": "dance-twirl:q5:i1",
+    "name": "Dancer",
+    "where": "dance-twirl",
+    "score": {
+     "dinov2_base": 0.4246,
+     "dinov2_3dce": 0.4946,
+     "dinov2_snd": 0.3965,
+     "dinov2_ours": 0.5105,
+     "dinov3_base": 0.4036,
+     "dinov3_ours": 0.4965,
+     "vjepa21_base": 0.3807,
+     "vjepa21_ours": 0.4743,
+     "pe_spatial_base": 0.4138,
+     "pe_spatial_ours": 0.4675
+    }
+   },
+   {
+    "id": "camel:q0:i1",
+    "name": "Camel",
+    "where": "camel",
+    "score": {
+     "dinov2_base": 0.5991,
+     "dinov2_3dce": 0.6369,
+     "dinov2_snd": 0.5708,
+     "dinov2_ours": 0.7133,
+     "dinov3_base": 0.5699,
+     "dinov3_ours": 0.6719,
+     "vjepa21_base": 0.5321,
+     "vjepa21_ours": 0.6903,
+     "pe_spatial_base": 0.5213,
+     "pe_spatial_ours": 0.6715
+    }
+   }
+  ]
+ }
+}

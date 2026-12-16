@@ -1,0 +1,168 @@
+{
+ "sizes": {
+  "teaser": [
+   1800,
+   905
+  ],
+  "bench_samples": [
+   1800,
+   445
+  ],
+  "bench_plot": [
+   1800,
+   529
+  ],
+  "method": [
+   1800,
+   813
+  ],
+  "equiv": [
+   937,
+   583
+  ],
+  "pipeline": [
+   1800,
+   1570
+  ],
+  "protocol": [
+   1800,
+   1625
+  ],
+  "metrics": [
+   1800,
+   1100
+  ],
+  "ood_equiv": [
+   1320,
+   780
+  ],
+  "ood_page": [
+   1400,
+   1846
+  ],
+  "corr_dinov2": [
+   1600,
+   1876
+  ],
+  "track_dinov2": [
+   1800,
+   964
+  ],
+  "corr_dinov3": [
+   1600,
+   964
+  ],
+  "track_dinov3": [
+   1800,
+   585
+  ],
+  "corr_vjepa21": [
+   1600,
+   964
+  ],
+  "track_vjepa21": [
+   1800,
+   585
+  ],
+  "corr_pe_spatial": [
+   1600,
+   964
+  ],
+  "track_pe_spatial": [
+   1800,
+   585
+  ],
+  "pods_a": [
+   1610,
+   234
+  ],
+  "pods_b": [
+   1600,
+   960
+  ]
+ },
+ "pairs": {
+  "background": [
+   "background_000106",
+   "background_004810",
+   "background_004278"
+  ],
+  "position": [
+   "position_001518",
+   "position_013270",
+   "position_010042"
+  ],
+  "pose": [
+   "pose_007335",
+   "pose_006861",
+   "pose_012534"
+  ],
+  "occlusion": [
+   "occlusion_012019",
+   "occlusion_007040",
+   "occlusion_007387"
+  ],
+  "clutter": [
+   "clutter_012386",
+   "clutter_010601",
+   "clutter_007843"
+  ],
+  "combo_clutter_position_pose": [
+   "combo_clutter_position_pose_009821",
+   "combo_clutter_position_pose_004025",
+   "combo_clutter_position_pose_008707"
+  ],
+  "combo_clutter_position_pose_viewpoint": [
+   "combo_clutter_position_pose_viewpoint_003278",
+   "combo_clutter_position_pose_viewpoint_001829",
+   "combo_clutter_position_pose_viewpoint_001748"
+  ],
+  "combo_clutter_background_position_pose": [
+   "combo_clutter_background_position_pose_007419",
+   "combo_clutter_background_position_pose_009351",
+   "combo_clutter_background_position_pose_000539"
+  ]
+ },
+ "ood_pairs": {
+  "background": [
+   "background_000742",
+   "background_000413",
+   "background_000576"
+  ],
+  "position": [
+   "position_000130",
+   "position_000990",
+   "position_001696"
+  ],
+  "pose": [
+   "pose_001757",
+   "pose_001048",
+   "pose_001192"
+  ],
+  "occlusion": [
+   "occlusion_001342",
+   "occlusion_000821",
+   "occlusion_001067"
+  ],
+  "clutter": [
+   "clutter_001522",
+   "clutter_001852",
+   "clutter_001948"
+  ],
+  "combo_clutter_position_pose": [
+   "combo_clutter_position_pose_000776",
+   "combo_clutter_position_pose_000620",
+   "combo_clutter_position_pose_001466"
+  ],
+  "combo_clutter_position_pose_viewpoint": [
+   "combo_clutter_position_pose_viewpoint_000663",
+   "combo_clutter_position_pose_viewpoint_000903",
+   "combo_clutter_position_pose_viewpoint_000090"
+  ],
+  "combo_clutter_background_position_pose": [
+   "combo_clutter_background_position_pose_000730",
+   "combo_clutter_background_position_pose_000272",
+   "combo_clutter_background_position_pose_001248"
+  ]
+ }
+}

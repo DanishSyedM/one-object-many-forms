@@ -1,0 +1,15 @@
+{
+ "pairs": [
+  {
+   "id": "00659_cross_scene_103",
+   "type": "cross_scene",
+   "name": "Clock"
+  },
+  {
+   "id": "01199_fcf_moved_172",
+   "type": "fcf_moved",
+   "name": "Toy plane"
+  }
+ ],
+ "selection": "picked from the 537 of 823 pairs where EquiIPped improves both point error and IoU-AUC for DINOv2 and V-JEPA 2.1 (per-pair, LN reading), ranked by point-error gain over the three backbones"
+}

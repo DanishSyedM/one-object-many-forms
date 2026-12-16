@@ -1,0 +1,74 @@
+{
+ "order": [
+  "Reebok_ULTIMATIC_2V",
+  "ASICS_GELTour_Lyte_WhiteOrchidSilver",
+  "Timberland_Womens_Earthkeepers_Classic_Unlined_Boat_Shoe",
+  "Mens_Mako_Canoe_Moc_2Eye_Boat_Shoe_in_Coffee_9d05GG33QQQ",
+  "BRAILLE_ALPHABET_AZ",
+  "Android_Lego"
+ ],
+ "scores": {
+  "step0": {
+   "Reebok_ULTIMATIC_2V": 0.287791907787323,
+   "ASICS_GELTour_Lyte_WhiteOrchidSilver": 0.26812416315078735,
+   "Timberland_Womens_Earthkeepers_Classic_Unlined_Boat_Shoe": 0.21894070506095886,
+   "Mens_Mako_Canoe_Moc_2Eye_Boat_Shoe_in_Coffee_9d05GG33QQQ": 0.18987272679805756,
+   "BRAILLE_ALPHABET_AZ": 0.019390692934393883,
+   "Android_Lego": 0.015879811719059944
+  },
+  "trained": {
+   "Reebok_ULTIMATIC_2V": 0.7902053594589233,
+   "ASICS_GELTour_Lyte_WhiteOrchidSilver": 0.11169858276844025,
+   "BRAILLE_ALPHABET_AZ": 0.027016531676054,
+   "Mens_Mako_Canoe_Moc_2Eye_Boat_Shoe_in_Coffee_9d05GG33QQQ": 0.02582113817334175,
+   "Timberland_Womens_Earthkeepers_Classic_Unlined_Boat_Shoe": 0.024285543709993362,
+   "Android_Lego": 0.020972836762666702
+  }
+ },
+ "point_err": {
+  "step0": 3.2206551552294824,
+  "trained": 0.4976139356029428
+ },
+ "fg_mass": {
+  "step0": 0.4736500084400177,
+  "trained": 0.720291256904602
+ },
+ "query": [
+  528.5186162725225,
+  344.18809190928505
+ ],
+ "pool": [
+  [
+   246.0,
+   225.0
+  ],
+  [
+   374.0,
+   354.0
+  ],
+  [
+   525.0,
+   250.0
+  ],
+  [
+   290.0,
+   409.0
+  ]
+ ],
+ "node": [
+  688.0,
+  504.0
+ ],
+ "proto_rgb": {
+  "step0": [
+   0.6124729407141618,
+   0.6326411786737031,
+   0.38352934104207576
+  ],
+  "trained": [
+   0.3652935719294001,
+   0.6609590702912367,
+   0.5751518656943986
+  ]
+ }
+}

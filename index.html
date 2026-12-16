@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Object, Many Forms</title>
+<meta name="claude:search" content="Research project page for a computer-vision paper on equivariant object features in vision foundation models. Visitors drag a slider to compare pretrained and fine-tuned feature correspondences on real photos, browse benchmark image pairs by transformation, and explore interactive result charts. A dark interactive hero over a clean white academic page with a turbo-coloured gradient motif.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+/* EQ_HONOR_REDUCED_MOTION: false = one-shot animations (scroll reveals, chart intros, typing, guided scroll) play even when
+   the OS asks for reduced motion, as the authors want them seen; set true to honour the setting everywhere */
+window.EQ_HONOR_REDUCED_MOTION=false;
+window.EQ_RM=window.EQ_HONOR_REDUCED_MOTION&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(window.EQ_RM)document.documentElement.classList.add("rm");
+</script>
+<style>
+/* VOICE  occasion: a research project page, confident and precise, like a studio-made site for a paper
+   IDEA   the paper's own correspondence picture: an object painted with a turbo gradient that must survive every change
+   PICTURE a live split-slider over real photos, pretrained vs ours, for four backbones; later native charts and aligned comparison strips
+   COLOUR one fixed palette: night hero #0f0e13 where colour-coded features glow, then a white page; vermilion marks ours, grey marks pretrained
+   TYPE   Montserrat (the figures' face) for display, Inter for text
+   LAYOUT hero: title across the top, comparison strip full width; below, one idea per section, figures full width, never squeezed into columns */
+:root{color-scheme:light;--bg:#ffffff;--ink:#17151c;--mute:#5d5966;--line:#e9e7ec;--wash:#f6f5f3;--acc:#d2462a;--base:#9a96a2;--night:#0f0e13}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:Montserrat,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,42px);font-weight:800}
+h3{font-size:18px;font-weight:700;letter-spacing:-.01em}
+p{margin:0 0 1em;max-width:68ch}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(48px,7vw,104px) max(5vw,16px)}
+.alt{background:var(--wash)}
+.turbo{height:6px;background:linear-gradient(90deg,#30123b,#4686fb 18%,#1ae4b6 38%,#a2fc3c 52%,#faba39 68%,#e4460a 84%,#7a0403)}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,64px);align-items:end;margin-bottom:clamp(26px,3.5vw,44px)}
+.intro p{margin:0;color:var(--mute);font-size:17.5px}
+.ours{color:var(--acc);font-weight:600}
+/* passive background behind the IP-transformations intro: rows of real benchmark pairs drifting past */
+#benchmark{position:relative}#benchmark>.wrap{position:relative;z-index:1}
+.ipbg{position:absolute;left:0;right:0;top:0;height:var(--h,420px);z-index:0;pointer-events:none;overflow:hidden;display:grid;grid-template-rows:repeat(var(--n,2),var(--rh,110px));gap:16px;padding:22px 0;align-content:start;box-sizing:border-box;opacity:0;transition:opacity 1.2s ease;
+ -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 76%,transparent 100%),linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%);-webkit-mask-composite:source-in;
+ mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 76%,transparent 100%),linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%);mask-composite:intersect}
+.ipbg.ready{opacity:.62}
+#benchmark .intro{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:clamp(12px,1.4vw,18px);max-width:1000px;margin:0 auto clamp(76px,8vw,116px);position:relative;padding:clamp(24px,3vw,40px) clamp(20px,3.4vw,48px);border-radius:22px;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 24px 60px -30px rgba(15,14,19,.35),0 0 0 1px rgba(15,14,19,.06)}
+#benchmark .intro p{max-width:none;text-wrap:balance;color:var(--ink);font:500 clamp(16px,1.7vw,20px)/1.4 Montserrat,Inter,sans-serif;letter-spacing:-.01em}
+#benchmark .intro p b{font-weight:700}
+.ipbg .iprow{display:flex;width:max-content;height:100%;animation:ipm var(--dur,90s) linear infinite;animation-play-state:paused;will-change:transform}
+.ipbg.run .iprow{animation-play-state:running}
+.ipbg .iprow.r{animation-direction:reverse}
+.ipbg img{height:100%;width:auto;aspect-ratio:408/200;margin-right:16px;border-radius:12px;flex:none}
+@keyframes ipm{to{transform:translateX(-50%)}}
+.rm .ipbg .iprow{animation:none}
+/* nav */
+nav{display:flex;gap:4px;align-items:center;padding:10px max(5vw,16px);background:var(--night);color:#ecebef;overflow-x:auto;white-space:nowrap;border-bottom:1px solid #22202a}
+nav b{font-family:Montserrat;font-weight:800;margin-right:auto;padding-right:16px;flex:none}
+nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+@media(max-width:700px){nav b{display:none}nav{gap:0;padding-left:8px;padding-right:8px}nav a{padding:8px 8px;font-size:13.5px}}
+.topbar::after{content:"";position:absolute;top:0;right:0;bottom:3px;width:48px;background:linear-gradient(90deg,rgba(15,14,19,0),var(--night) 80%);pointer-events:none;opacity:0;transition:opacity .2s}.topbar.more::after{opacity:1}
+nav a{text-decoration:none;font-size:14px;padding:8px 10px;border-radius:8px;color:#c9c6d0;flex:none}
+nav a:hover{background:#26232d;color:#fff}
+.topbar{position:sticky;top:0;z-index:20}
+.rprog{position:absolute;left:0;right:0;bottom:0;height:3px;pointer-events:none}
+.rprog i{display:block;height:100%;background:linear-gradient(90deg,#4686fb,#1ae4b6 28%,#a2fc3c 46%,#faba39 64%,#e4460a 84%,#b8260c);clip-path:inset(0 calc((1 - var(--p,0))*100%) 0 0)}
+/* hero */
+.hero{background:var(--night);color:#ecebef;padding:clamp(32px,4.5vw,64px) max(5vw,16px) clamp(30px,3.6vw,52px)}
+.hero h1{font-size:clamp(36px,5.4vw,68px);font-weight:800;text-align:center}
+.hero .sub{font:600 clamp(20px,2.5vw,31px)/1.28 Montserrat,sans-serif;color:#b8b4c2;margin:16px auto 0;max-width:36ch;letter-spacing:-.01em;text-align:center}
+.meta{display:grid;justify-items:center;gap:20px;margin:26px 0 34px;text-align:center}
+.who{display:grid;gap:4px;color:#b8b4c2;font-size:15px}
+.who .names{font:600 17px/1.4 Montserrat,sans-serif;color:#ecebef}
+.who a{color:inherit;text-decoration:none;border-bottom:1px solid #4a4652}
+.who a:hover{color:#fff;border-bottom-color:#faba39}
+.who sup{color:#8f8b97}
+.who .eq{font-size:13px;color:#8f8b97}
+.btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.btn small{font:500 11.5px Inter,sans-serif;opacity:.7;margin-left:6px}
+.btn[aria-disabled=true]{cursor:default}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#ecebef;color:var(--night);font:600 15px Montserrat,sans-serif;text-decoration:none}
+.btn.ghost{background:transparent;color:#ecebef;box-shadow:inset 0 0 0 1.5px #4a4652}
+.btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #faba39;outline-offset:2px}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;flex-wrap:wrap;background:#1d1b23;border-radius:12px;padding:4px;gap:2px}
+.seg button{min-height:40px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:#c9c6d0;font:600 14px Montserrat,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:#ecebef;color:var(--night)}
+.hint{color:#8f8b97;font-size:14px}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1;background:#1d1b23;touch-action:pan-y;cursor:ew-resize}
+.tile.src{cursor:default}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile .top{clip-path:inset(0 0 0 var(--cut,50%))}
+.tile .bar{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:2px;margin-left:-1px;background:#fff;pointer-events:none}
+.tile .knob{position:absolute;top:50%;left:var(--cut,50%);width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;background:#fff;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.tile .knob::before,.tile .knob::after{content:"";position:absolute;top:11px;border:5px solid transparent}
+.tile .knob::before{left:4px;border-right-color:var(--night)}.tile .knob::after{right:4px;border-left-color:var(--night)}
+.tag{position:absolute;bottom:8px;padding:3px 8px;border-radius:6px;font:600 12px Montserrat,sans-serif;background:rgba(15,14,19,.78);color:#ecebef;pointer-events:none}
+.tag.l{left:8px}.tag.r{right:8px;background:var(--acc);color:#fff}
+.cap{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font:600 13.5px Montserrat,sans-serif;color:#d6d3dc}
+.cap small{font:500 12.5px Inter;color:#8f8b97}
+.legend{font-size:14px;color:#a9a5b2;margin:14px 0 0;max-width:86ch}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(28px,4vw,48px);border-top:1px solid #2a2731}
+.stat{padding:22px 16px 26px 0}
+.stat+.stat{padding-left:18px;border-left:1px solid #2a2731}
+.stat .v{font:800 clamp(26px,2.8vw,36px)/1 Montserrat,sans-serif;letter-spacing:-.02em;white-space:nowrap;color:#fff}
+.stat .v s{text-decoration:none;color:#8f8b97;font-weight:600;font-size:.6em}
+.stat .k{font-size:14px;color:#a9a5b2;margin-top:8px}
+/* tabs on white */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.tabs button{min-height:40px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:600 14px Montserrat,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.night{background:var(--night);color:#ecebef}
+.prob{margin-top:6px}
+/* two columns (source | transformed); each reads top to bottom: photo -> encoder F -> features */
+.stage{--g:clamp(14px,2.6vw,32px);--b:clamp(38px,4.2vw,50px);--vg:clamp(10px,1.4vw,16px);position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--g);max-width:860px;margin:0 auto}
+.col{position:relative;container-type:inline-size;margin:0}
+.col .top{position:relative;height:calc(30cqw + var(--b) + 2*var(--vg))}
+.col .ph{position:relative;isolation:isolate;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#1d1b23;box-shadow:0 0 0 1px #2a2731}
+.col .pca{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;clip-path:inset(0 0 100% 0);transition:clip-path 1.05s cubic-bezier(.5,0,.2,1),opacity .35s}
+.stage.feat .col .pca{clip-path:inset(0)}.stage.feat .col .pca.p{opacity:1}
+.stage.ours .col .pca.o{opacity:1;transition:opacity .9s ease}
+/* the photo starts large where the features will be, then rises and shrinks to a thumbnail above the encoder */
+.col .rgb{position:absolute;left:0;top:calc(30cqw + var(--b) + 2*var(--vg));width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;z-index:2;transform-origin:50% 0;transition:transform 1s cubic-bezier(.65,0,.25,1),border-radius 1s,box-shadow 1s}
+.stage.up .col .rgb{transform:translateY(calc(-30cqw - var(--b) - 2*var(--vg))) scale(.3);border-radius:44px;box-shadow:0 0 0 5px #ecebef}
+.col figcaption{display:grid;text-align:center;margin-top:8px;font:600 14px Montserrat,sans-serif;color:#d6d3dc}
+.col figcaption>span{grid-area:1/1;transition:opacity .5s}
+.col figcaption .c2,.stage.feat figcaption .c1{opacity:0}.stage.feat figcaption .c2{opacity:1}
+#ct{transition:opacity .7s ease,transform .7s ease}
+.stage.s0 #ct{opacity:0;transform:translateX(-24px)}
+/* identity-preserving transformation: an arrow across the top, from the source column to the transformed one */
+.ipx{position:absolute;z-index:3;left:50%;width:calc(100% + var(--g));top:0;height:100%;display:grid;align-content:center;gap:8px;text-align:center;color:#faba39;transition:opacity .5s}
+.ipx span{font:700 clamp(14px,1.7vw,19px)/1.25 Montserrat,sans-serif}.ipx small{font-size:clamp(12px,1.35vw,15px);color:#c9a54e}
+.ipx i{display:block;position:relative;height:2px;background:currentColor;margin:0 6px}
+.ipx i::after{content:"";position:absolute;right:-2px;top:-6px;border:7px solid transparent;border-left:11px solid currentColor;border-right:0}
+.ipx i::before{content:"";position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:currentColor}
+.stage.enc-in .ipx{opacity:0}
+/* the same encoder F, applied to each image */
+.enc{position:absolute;z-index:2;left:10%;right:10%;top:calc(30cqw + var(--vg));height:var(--b);display:flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;background:#1d1b23;color:#ecebef;box-shadow:inset 0 0 0 1.5px #6b6872;opacity:0;transform:scaleX(.5);transition:opacity .4s,transform .6s cubic-bezier(.3,1.4,.5,1),color .5s,box-shadow .5s}
+.enc b{font:italic 700 clamp(20px,2.3vw,28px)/1 Georgia,serif}.enc small{font:600 clamp(11.5px,1.25vw,14.5px) Montserrat,sans-serif;white-space:nowrap}
+.stage.enc-in .enc{opacity:1;transform:none}
+.stage.ours .enc{color:#ff8a70;box-shadow:inset 0 0 0 1.5px var(--acc)}
+.col .top::after{content:"";position:absolute;left:50%;margin-left:-1px;width:2px;top:30cqw;height:calc(var(--b) + 2*var(--vg));opacity:0;transition:opacity .3s;background:repeating-linear-gradient(180deg,#faba39 0 5px,transparent 5px 10px);animation:eflow .5s linear infinite}
+.stage.flow .col .top::after{opacity:1}
+@keyframes eflow{to{background-position:0 10px}}
+.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:3;transition:opacity .4s}
+.stage.fade .links{opacity:0}
+.links .kp{transform-box:fill-box;transform-origin:center}
+.links .kp.pop{animation:kpop .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes kpop{from{transform:scale(0);opacity:0}}
+.pcap{margin:0 auto 22px;max-width:54ch;min-height:2.9em;box-sizing:content-box;font:600 clamp(18px,1.9vw,23px)/1.42 Montserrat,sans-serif;color:#ecebef;text-align:center;text-wrap:balance;transition:opacity .35s}
+.pcap .tc{opacity:0}.pcap .tc.on{opacity:1}.pcap:not(.typing) .tc{opacity:1}
+.pcap em{font-style:normal;color:#ff8a70}.pcap u{text-decoration:none;color:#ff6b6b}.pcap .ip{color:#faba39}
+.pbar{display:flex;gap:12px 16px;align-items:center;justify-content:center;max-width:860px;margin:18px auto 0}
+
+.pctl{display:flex;gap:6px;flex:none}
+.pctl button{width:40px;height:40px;border-radius:50%;border:1.5px solid #3a3742;background:transparent;color:#ecebef;font:600 14px Montserrat;cursor:pointer}
+@media(max-width:560px){.enc small{display:none}}
+.rm .col .rgb,.rm .col .pca,.rm .enc,.rm .ipx,.rm #ct{transition:none}.rm .links .kp.pop{animation:none}
+.levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,40px)}
+.levels>div{border-left:3px solid var(--ink);padding:2px 0 2px 16px}
+.levels p{margin:.4em 0 0;color:var(--mute);font-size:15.5px}
+.atoms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:clamp(26px,3vw,40px)}
+.atoms button{all:unset;cursor:pointer;display:grid;gap:8px;border-radius:14px;padding:10px;background:var(--wash);border:1.5px solid transparent}
+.atoms button[aria-pressed=true]{border-color:var(--ink);background:#fff}
+.atoms .thumbs{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.atoms img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.atoms b{font:700 14.5px Montserrat,sans-serif}.atoms span{font-size:13px;color:var(--mute);line-height:1.35}
+.bstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bstats div{padding:20px 16px 20px 0;display:grid;gap:6px}
+.bstats div+div{padding-left:18px;border-left:1px solid var(--line)}
+.bstats b{font:800 clamp(28px,3vw,40px)/1 Montserrat,sans-serif;letter-spacing:-.02em}
+.bstats span{font-size:14px;color:var(--mute)}
+.finds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px);margin-top:26px}
+.finds b{font:800 26px/1.1 Montserrat,sans-serif;display:block;margin-bottom:6px}
+.finds p{margin:0;color:var(--mute);font-size:15px}
+@media(max-width:900px){.atoms{grid-template-columns:repeat(3,minmax(0,1fr))}.bstats{grid-template-columns:repeat(2,minmax(0,1fr))}.bstats div:nth-child(3){border-left:0;padding-left:0}.bstats div:nth-child(n+3){border-top:1px solid var(--line)}.finds{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.levels{grid-template-columns:minmax(0,1fr)}.atoms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* benchmark motion */
+#benchmark.anim .rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1) var(--d,0ms),transform 1s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
+#benchmark.anim .rv.in{opacity:1;transform:none}
+.finds div{position:relative;padding-top:16px}
+.finds div::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--ink);transform-origin:left;transition:transform 1.1s cubic-bezier(.2,.7,.2,1) calc(var(--d,0ms) + .2s)}
+#benchmark.anim .finds .rv:not(.in)::before{transform:scaleX(0)}
+.levels>div{transition:border-color .4s}
+.atoms button{transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s,border-color .3s,background-color .3s}
+.atoms button:hover{transform:translateY(-4px);box-shadow:0 14px 30px -16px rgba(15,14,19,.4)}
+.atoms button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.tabs.pl{position:relative;isolation:isolate}
+.tabs.pl .pill{position:absolute;z-index:-1;border-radius:999px;background:var(--ink);pointer-events:none;transition:left .5s cubic-bezier(.3,.8,.2,1),top .5s cubic-bezier(.3,.8,.2,1),width .5s cubic-bezier(.3,.8,.2,1),height .5s}
+.tabs.pl button{background:transparent;transition:color .35s,border-color .35s}
+.tabs.pl button[aria-pressed=true]{background:transparent;color:#fff;border-color:transparent}
+#pairs,#tfd{transition:opacity .28s ease,transform .28s ease}
+#pairs.out,#tfd.out{opacity:0!important;transform:translateY(8px)!important}
+@keyframes pin{from{opacity:0;transform:translateY(16px) scale(.985)}}
+@keyframes fin{from{opacity:0}}
+.pairs.swap .pair{animation:pin .7s cubic-bezier(.2,.7,.2,1) both}
+.pairs.swap .pair img:last-child{animation:fin .7s ease .18s both}
+.pairs.swap .pair:nth-child(2){animation-delay:.08s}.pairs.swap .pair:nth-child(3){animation-delay:.16s}
+.pairs.swap .pair:nth-child(2) img:last-child{animation-delay:.26s}.pairs.swap .pair:nth-child(3) img:last-child{animation-delay:.34s}
+@keyframes axin{from{opacity:0}}
+#bcols .axin{animation:axin .7s ease}
+#bcols .pt{cursor:default}
+#bcols .pt>*{transition:opacity .3s}
+.bch[data-hl] .pt:not(.hl)>*{opacity:.12}
+#bckey span{transition:opacity .3s;cursor:default}
+#bckey[data-hl] span:not(.hl){opacity:.35}
+.btip{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:#fff;padding:7px 11px;border-radius:9px;font:500 13px/1.35 Inter,sans-serif;white-space:nowrap;opacity:0;transform:translate(-50%,calc(-100% - 14px));transition:opacity .2s,left .25s cubic-bezier(.2,.7,.2,1),top .25s cubic-bezier(.2,.7,.2,1);z-index:3}
+.btip b{font-weight:700}
+.btip.on{opacity:1}
+.rm .atoms button,.rm .tabs.pl .pill,.rm #pairs,.rm #tfd,.rm .btip{transition:none}.rm .pairs.swap .pair,.rm .pairs.swap .pair img{animation:none}
+/* gains: the benchmark chart, after EquiIPped */
+#gains.anim .rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1) var(--d,0ms),transform 1s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
+#gains.anim .rv.in{opacity:1;transform:none}
+#gains.anim .finds .rv:not(.in)::before{transform:scaleX(0)}
+#gcols .axin{animation:axin .7s ease}
+#gcols .pt{cursor:default}
+#gcols .pt>*{transition:opacity .3s}
+#gcols .pre .c{fill:var(--c);stroke:#fff;stroke-width:1.5px;transition:fill .6s,stroke .6s,stroke-width .6s,opacity .3s}
+#gcols .pre.was .c{fill:#fff;stroke:var(--c);stroke-width:2.2px}
+#gcols .trail{transition:opacity .3s}#gcols .trail line{stroke-width:3;stroke-linecap:round}.bar2.gbar{justify-content:flex-end;margin-bottom:6px}
+.gch[data-hl] .pt:not(.hl)>*{opacity:.12}
+.gch[data-hl] .trail:not(.hl){opacity:.08}
+#gkey span{transition:opacity .3s;cursor:default}
+#gkey[data-hl] span:not(.hl){opacity:.35}
+#gkey i.ok{background:var(--acc);box-shadow:0 0 0 2px #fff,0 0 0 3.5px #6b6872}
+.replay{min-height:36px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:600 13.5px Montserrat,sans-serif;cursor:pointer;transition:border-color .3s,transform .3s}
+.replay:hover{border-color:var(--ink)}.replay:active{transform:scale(.96)}
+.replay:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.gstats{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:30px}
+.gstats .gb{font:700 14.5px Montserrat,sans-serif;color:var(--ink);display:flex;align-items:center;gap:8px}
+.gstats .gb i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.gstats .nums{display:flex;flex-wrap:wrap;gap:6px 26px}
+.gstats .nm{display:grid;gap:4px}
+.gstats .nm em{font-style:normal;font-size:13.5px;color:var(--mute)}
+.gstats b{color:var(--ink);font-variant-numeric:tabular-nums}.gstats b.dn{color:#2f5f8f}.gstats b.up{color:#2c7a55}
+#gains .intro a{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px;transition:text-decoration-color .3s}
+#gains .intro a:hover{text-decoration-color:currentColor}
+.btip .d{color:#ffb19e;font-weight:600}
+[hidden]{display:none!important}
+/* benchmark -> gains: a slow guided scroll */
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:clamp(30px,4vw,48px);padding-top:22px;border-top:1px solid var(--line)}
+.cta p{margin:0;color:var(--mute);font-size:15.5px}
+.go{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--acc);color:#fff;font:700 15px Montserrat,sans-serif;cursor:pointer;box-shadow:0 12px 26px -14px rgba(210,70,42,.8);transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
+.go:hover{transform:translateY(-2px);box-shadow:0 16px 30px -14px rgba(210,70,42,.9)}
+.go:active{transform:scale(.97)}
+.go:focus-visible{outline:3px solid #faba39;outline-offset:3px}
+.go span{display:inline-block;animation:bob 1.9s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+#gains .fig{transition:box-shadow 1s}
+#gains #gcols.arrive{box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 40%,transparent);border-radius:12px}
+/* downstream + real world: same reveal motion */
+#results.anim .rv,#real.anim .rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1) var(--d,0ms),transform 1s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
+#results.anim .rv.in,#real.anim .rv.in{opacity:1;transform:none}
+/* downstream visuals: pick a task, a backbone, an example; a wipe goes from the baseline to EquiIPped */
+.dhead{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-size:13px;color:var(--mute);text-align:center;margin:0 0 6px}
+.wipe{position:relative;border-radius:14px;overflow:hidden;background:var(--wash);touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.wipe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.wipe .b{clip-path:inset(0 0 0 var(--cut,0%))}
+.wipe .bar{position:absolute;top:0;bottom:0;left:var(--cut,0%);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(15,14,19,.25);pointer-events:none}
+.wipe .knob{position:absolute;top:50%;left:clamp(18px,var(--cut,0%),calc(100% - 18px));width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;pointer-events:none;box-shadow:0 2px 12px rgba(0,0,0,.35)}
+.wipe .knob::before,.wipe .knob::after{content:"";position:absolute;top:12px;border:5px solid transparent}
+.wipe .knob::before{left:4px;border-right-color:var(--night)}.wipe .knob::after{right:4px;border-left-color:var(--night)}
+.wipe .tag{transition:opacity .3s}
+.wipe:focus-visible{outline:3px solid #faba39;outline-offset:3px}
+.dstage{transition:opacity .3s ease}
+.dstage.out{opacity:.25}
+.dpods{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.dpods figure{margin:0}
+.dpods .ref{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/3}
+.dpods .ref img{width:100%;height:100%;object-fit:cover}
+.dpods figcaption{font:600 13.5px Montserrat,sans-serif;margin-top:7px;display:flex;justify-content:space-between;gap:8px}
+.dpods figcaption small{font:500 13px Inter;color:var(--mute)}
+.dsbar{display:flex;justify-content:center;margin-top:18px}
+.dscore{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:6px 16px;text-align:center}
+.dscore .s{display:grid;gap:3px}
+.dscore em{font:500 13px Inter,sans-serif;font-style:normal;color:var(--mute)}
+.dscore b{font:800 clamp(26px,2.6vw,34px)/1 Montserrat,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dscore .s0 b{color:#6b6872}
+.dscore .s1 b{color:var(--acc)}
+.dscore .arr{font:600 22px/1 Montserrat;color:var(--base);padding-bottom:4px}
+.dscore .u{font-size:14px;color:var(--mute);padding-bottom:4px}
+.dscore .dl{font:700 14px Montserrat,sans-serif;color:var(--acc);padding-bottom:5px;opacity:0;transform:translateY(4px);transition:opacity .4s,transform .4s}
+.dscore .dl.on{opacity:1;transform:none}
+.dsctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:-2px 0 14px}
+.dsctl .sep{flex:1 1 auto}
+.dsctl .lb{font-size:13px;color:var(--mute);margin-right:2px}
+.tabs.sm{margin:0;gap:4px}
+.tabs.sm button{min-height:34px;padding:0 12px;font-size:13px}
+/* animated dumbbells */
+.row .dot,.row .lnk,.row .ci{will-change:left,width}
+.row .ci{position:absolute;top:50%;height:12px;margin-top:-6px;border-radius:6px;background:color-mix(in srgb,var(--acc) 18%,transparent);opacity:0;transition:opacity .6s}
+.row .ci.p{background:color-mix(in srgb,var(--base) 25%,transparent);opacity:1}
+.row .ci.on{opacity:1}
+.val i{transition:opacity .4s}
+.val i.wait{opacity:0}
+.val i.neg{color:#9a96a2}
+/* dumbbell rows on scroll: the line draws, the pretrained dot pops in, then EquiIPped slides out (JS) */
+.row .track::before{transform-origin:left center;transition:transform .8s cubic-bezier(.2,.7,.2,1) var(--rd,0ms)}
+.row .dot{transition:transform .55s cubic-bezier(.34,1.56,.64,1) calc(var(--rd,0ms) + 250ms),opacity .3s calc(var(--rd,0ms) + 250ms)}
+.row .dot.o{transition-delay:calc(var(--rd,0ms) + 450ms)}
+.row .n,.row .val{transition:opacity .5s var(--rd,0ms),transform .6s cubic-bezier(.2,.7,.2,1) var(--rd,0ms)}
+.row .ci.p{transition:opacity .5s calc(var(--rd,0ms) + 250ms)}
+.row.wait .track::before{transform:scaleX(0)}
+.row.wait .dot{transform:scale(0);opacity:0}
+.row.wait .ci.p{opacity:0}
+.row.wait .n,.row.wait .val{opacity:0;transform:translateY(8px)}
+.row.nt,.row.nt *,.row.nt .track::before{transition:none!important}
+/* real world: ORIDa numbers on the dark band */
+.rsub{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 16px;align-items:start;margin:clamp(52px,6vw,84px) 0 20px;padding-top:clamp(26px,3vw,36px);border-top:1px solid #2a2731}
+.rsub.first{margin-top:0;padding-top:0;border-top:0}
+.rsub .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 15px Montserrat,sans-serif;color:var(--night);background:#faba39}
+.rsub h3{font-size:clamp(20px,2.1vw,25px);color:#fff}
+.rsub p{margin:.35em 0 0;color:#a9a5b2;font-size:14px;line-height:1.55;max-width:84ch}
+#real .intro p{font-size:15px;line-height:1.55}
+#ors{margin-bottom:16px}
+.ovis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ovis figure{margin:0}
+.ovis .ph{border-radius:14px;overflow:hidden;aspect-ratio:1;background:#1d1b23}
+.ovis .ph img{width:100%;height:100%;object-fit:cover}
+.night .wipe{background:#1d1b23}
+#osel{margin-top:12px}
+.night .sub-h p{color:#a9a5b2}
+.night .tabs button{background:transparent;color:#c9c6d0;border-color:#3a3742}
+.night .tabs.pl .pill{background:#ecebef}
+.night .tabs.pl button[aria-pressed=true]{color:var(--night)}
+.orw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin-top:8px}
+.orw h4{font:700 15px Montserrat,sans-serif;margin:0 0 4px;color:#ecebef}
+.orw h4 small{font:500 13px Inter;color:#8f8b97;margin-left:6px}
+.night .row{border-bottom-color:#2a2731;grid-template-columns:8.5em minmax(0,1fr) 8.5em}
+.night .row .n{color:#d6d3dc}
+.night .track::before{background:#3a3742}
+.night .dot{background:#8f8b97}
+.night .dot.o{background:var(--acc);box-shadow:0 0 0 2px var(--night)}
+.night .dot.b{background:var(--night);border-color:#8f8b97}
+.night .lnk{background:color-mix(in srgb,var(--acc) 45%,transparent)}
+.night .lnk.neg{background:repeating-linear-gradient(90deg,#8f8b97 0 4px,transparent 4px 7px)}
+.night .val{color:#ecebef}
+.night .val i.neg{color:#a9a5b2}
+.night .ci{background:color-mix(in srgb,var(--acc) 30%,transparent)}
+.night .ci.p{background:rgba(255,255,255,.12)}
+.night .key{color:#a9a5b2}
+.night .note{color:#a9a5b2}
+.night .note b{color:#ecebef}
+@media(max-width:800px){.orw{grid-template-columns:minmax(0,1fr)}.dpods{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:600px){.ovis{grid-template-columns:minmax(0,1fr)}.dpods{grid-template-columns:minmax(0,1fr)}.dhead{font-size:11.5px}.night .row{grid-template-columns:minmax(0,1fr) 8em}}
+.rm .go span{animation:none}.rm .dstage,.rm .row .ci,.rm .val i,.rm .dscore .dl{transition:none}
+[data-tip]{position:relative}
+[data-tip]:hover::after,[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;background:var(--night);color:#fff;font:500 13px Inter,sans-serif;padding:6px 10px;border-radius:8px;z-index:30;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.defs{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:10px 0 0}
+.defs b{color:var(--ink);font-family:Montserrat;font-weight:700}
+.bar2{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;align-items:flex-start}
+/* explorer */
+.pairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.pair img{border-radius:12px;aspect-ratio:1;object-fit:cover;width:100%}
+.pair span{font-size:13px;color:var(--mute)}
+.desc{font-size:16px;color:var(--mute);margin:2px 0 18px}
+.desc b{color:var(--ink)}
+/* method */
+.method img{width:100%;height:auto}
+.losses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.6vw,36px);margin-top:clamp(24px,3vw,40px)}
+.losses div{border-top:2px solid var(--ink);padding-top:14px}
+.losses p{font-size:15px;color:var(--mute);margin:.5em 0 0}
+.mnotes h3{font-size:19px}.mnotes p{font-size:16.5px;line-height:1.5}
+.mnotes .meq{color:var(--ink);font-family:"Cambria Math","STIX Two Math","Latin Modern Math",serif;font-size:16px;margin-top:.7em;white-space:nowrap}
+.mnotes .meq sub{font-size:.7em}
+/* dataset curation: how one ObjectIP-Bench pair is made */
+.cur{margin:clamp(28px,3.4vw,44px) 0 0;background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(14px,2vw,26px) clamp(14px,2vw,26px) clamp(10px,1.4vw,16px)}
+.cu-st{position:relative;display:grid;grid-template-columns:minmax(0,.8fr) 26px minmax(0,1fr) 58px minmax(0,1fr);grid-template-areas:"a r s x t";align-items:center;gap:0 clamp(8px,1.3vw,18px)}
+.cu-a{grid-area:a;display:grid;gap:12px;justify-items:center}.cu-r{grid-area:r}#cus{grid-area:s}.cu-x{grid-area:x}#cut{grid-area:t}
+.cu-obj{width:74%;aspect-ratio:1;display:grid;place-items:center;background:#f4f2ef;border-radius:16px}
+.cu-obj img{width:80%;height:80%;object-fit:contain}
+.cu-sw{display:flex;gap:8px;width:100%}
+.cu-sw figure{margin:0;display:grid;gap:4px;justify-items:center;flex:1;min-width:0;font:500 12px Inter,sans-serif;color:var(--mute)}
+.cu-sw .sw{position:relative;width:100%;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:#ddd}
+.cu-sw .sw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .7s}
+.cu-sw .sw img.nx{opacity:0}.cur.bg2 .cu-sw .sw img.nx{opacity:1}
+.cu-sw .hd{background:linear-gradient(#7fb0e6,#dfe9f4 54%,#bdb19c 55%,#8a7d69)}
+.cu-sw .hd::after{content:"";position:absolute;left:62%;top:20%;width:18%;aspect-ratio:1;border-radius:50%;background:#fff6d8;box-shadow:0 0 10px 4px rgba(255,240,190,.9)}
+.cu-a small{font:500 12.5px/1.4 Inter,sans-serif;color:var(--mute);text-align:center}
+.cu-r svg,.cu-x svg{display:block;width:100%;overflow:visible}
+.cu-im{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#eee}
+.cu-im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cu-im .ly{opacity:0;transition:opacity .6s}
+.cur.dp .cu-im .dp,.cur.mk .cu-im .mk{opacity:1}
+.cu-im .ctag,.cu-im .cgt{position:absolute;left:8px;background:rgba(15,14,19,.74);color:#fff;font:600 12.5px Inter,sans-serif;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.cu-im .ctag{top:8px}.cu-im .cgt{bottom:8px;opacity:0;transition:opacity .3s}.cur.gt .cu-im .cgt{opacity:1}
+.cu-x{display:grid;gap:4px}
+.cu-x span{font:600 11.5px Montserrat,sans-serif;text-align:center;padding:3px 0;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:#fff;transition:background .15s,color .15s,border-color .15s}
+.cu-x span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.cu-corr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;opacity:0;transition:opacity .3s}
+.cur.cr .cu-corr{opacity:1}
+.cu-corr line{transition:stroke-dashoffset .9s cubic-bezier(.3,.7,.2,1) var(--d,0ms)}
+.cu-corr circle{opacity:0;transition:opacity .3s var(--d,0ms)}.cur.cr .cu-corr circle{opacity:1}
+.cu-cap,.mv-cap{display:flex;align-items:center;gap:12px;margin-top:14px;min-height:34px}
+.cu-cap .n,.mv-cap .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 12.5px Montserrat,sans-serif}
+.cu-cap .tx,.mv-cap .tx{flex:1;font-size:15px;color:var(--ink);transition:opacity .18s}
+.cu-cap .tx.sw,.mv-cap .tx.sw{opacity:0}
+.cu-cap .tx{min-height:2.9em;display:flex;align-items:center}.mv-cap .tx{min-height:2.9em;display:flex;align-items:center}
+/* entrances */
+.cu-a>*,#cus,#cut,.cu-r,.cu-x{transition:opacity .55s,transform .65s cubic-bezier(.34,1.3,.64,1)}
+.cur .cu-a>*{opacity:0;transform:translateY(10px)}
+.cur.s1 .cu-a>*{opacity:1;transform:none}
+.cur .cu-a>:nth-child(2){transition-delay:.15s}.cur .cu-a>:nth-child(3){transition-delay:.3s}
+.cur #cus,.cur #cut{opacity:0;transform:scale(.93)}
+.cur.s2 #cus,.cur.s4 #cut{opacity:1;transform:none}
+.cur .cu-r{opacity:0}.cur.s2 .cu-r{opacity:1}
+.cur .cu-x{opacity:0}.cur.s3 .cu-x{opacity:1}.cur.gt .cu-x{opacity:.22}
+.cur.nt *,.mv.nt *{transition:none!important}
+@media(max-width:700px){.cu-st{grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);grid-template-areas:"a a a" "s x t";gap:14px 8px}.cu-r{display:none}
+ .cu-a{grid-template-columns:30% minmax(0,1fr);align-items:center;width:100%}.cu-a small{grid-column:1/-1}.cu-obj{width:100%}
+ .cu-x span{font-size:10.5px}.cu-cap .tx{min-height:4.4em;font-size:14.5px}.cu-im .cgt{white-space:normal;right:6px;line-height:1.25}.cu-im .ctag,.cu-im .cgt{font-size:11px;left:6px;padding:2px 7px}.cu-im .ctag{top:6px}.cu-im .cgt{bottom:6px}}
+/* metric explainers (one pair, pretrained DINOv2) */
+.mv{margin-top:18px;border-left:0!important;padding:0!important}
+.mv-top{position:relative}
+.mv-top svg{display:block;width:100%;height:auto;overflow:visible}
+.mv-top canvas{position:absolute;left:54%;top:0;width:46%;height:100%;border-radius:3.9%;opacity:0;transition:opacity .4s}
+.mv.s3 .mv-top canvas{opacity:1}
+.mv .mv-top svg text{font:600 30px Inter,sans-serif}
+.mv .tg rect{fill:rgba(15,14,19,.74)}.mv .mv-top .tg text{fill:#fff}
+.mv .sd,.mv .pd,.mv .gr,.mv .cell,.mv .ovl{opacity:0;transition:opacity .35s var(--d,0ms)}
+.mv .cv,.mv .er{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s cubic-bezier(.3,.7,.2,1) var(--d,0ms),opacity .5s}
+.mv.s1 .sd,.mv.s1 .ovl,.mv.s1 .cell{opacity:1}
+.mv.s2 .cv{stroke-dashoffset:0}.mv.s2 .pd{opacity:1}
+.mv.s3 .cv{opacity:.16}.mv.s3 .gr{opacity:1}.mv.s3 .er{stroke-dashoffset:0}
+.mv .heat{opacity:0;transition:opacity .6s}.mv.s2 .heat{opacity:.93}.mv.s3 .heat{opacity:0}
+.mv-st{position:relative;height:96px;margin-top:12px}
+.mv-st svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mv .mv-st text{font:500 11.5px Inter,sans-serif;fill:var(--mute)}
+.mv-st .ed{opacity:0;transform:translateY(-14px);transition:opacity .3s var(--d,0ms),transform .5s cubic-bezier(.34,1.5,.64,1) var(--d,0ms)}
+.mv.s4 .mv-st .ed{opacity:1;transform:none}
+.mv-st .mm{opacity:0;transition:opacity .4s 1.1s}.mv.s4 .mv-st .mm{opacity:1}
+.mv .mv-st .mm text{font:700 13px Montserrat,sans-serif;fill:var(--ink)}
+.mv-st .ar{opacity:0;transition:opacity .5s}.mv.s4 .mv-st .ar{opacity:1}
+.mv .mv-st .ro{font:700 13px Montserrat,sans-serif;fill:var(--ink)}
+.mvnote{margin-top:12px}
+/* charts */
+.mcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3.4vw,48px)}
+.mcol h4{font:700 16px Montserrat,sans-serif;margin:0 0 4px;color:var(--ink)}.mcol h4 span{font:500 14px Inter,sans-serif;color:var(--mute);margin-left:6px}
+.mcols .fig{height:clamp(290px,30vw,360px)}
+@media(max-width:820px){.mcols{grid-template-columns:minmax(0,1fr)}.mcols .fig{height:340px}}
+.fig{position:relative;height:clamp(300px,34vw,400px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg:not(.msvg) text{font:500 12.5px Inter,sans-serif;fill:var(--mute)}
+svg:not(.msvg) .t{font:600 13px Montserrat,sans-serif;fill:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute);margin:14px 0 0}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%}
+.note{font-size:14.5px;color:var(--mute);margin:14px 0 0;max-width:none}
+.sub-h{margin:clamp(48px,6vw,80px) 0 18px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between}
+.sub-h p{margin:0;color:var(--mute);font-size:15.5px;max-width:62ch}
+/* dumbbells */
+.grp{font:700 13.5px Montserrat,sans-serif;margin:18px 0 2px}
+.row{display:grid;grid-template-columns:12em minmax(0,1fr) 7.5em;gap:16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row .n{font-size:14.5px}
+.track{position:relative;height:26px}
+.track::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)}
+.lnk{position:absolute;top:50%;height:4px;margin-top:-2px;background:color-mix(in srgb,var(--acc) 35%,transparent);border-radius:2px}
+.dot{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--base)}
+.dot.o{background:var(--acc);width:17px;height:17px;margin:-8.5px 0 0 -8.5px}
+.dot.b{background:#fff;border:2px solid #6b6872;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:2px}
+.dot.b.c{border-radius:50%}
+.val{font:600 15px Montserrat,sans-serif;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.val i{font-style:normal;color:var(--acc);font-size:13px;margin-left:6px}
+.lnk::after{content:"";position:absolute;top:50%;left:calc(100% - 15px);width:6px;height:6px;border:solid color-mix(in srgb,var(--acc) 85%,#000);border-width:2.4px 2.4px 0 0;transform:translate(-50%,-50%) rotate(45deg);opacity:0;transition:opacity .2s}
+.lnk.lf::after{left:15px;transform:translate(-50%,-50%) rotate(-135deg)}.lnk.ar::after{opacity:1}.lnk.neg::after{border-color:#8f8b97}
+.better{color:var(--mute);font-weight:600}
+/* compare strips */
+.cmp{display:grid;gap:10px}
+.crow{display:grid;grid-template-columns:10.5em minmax(0,1fr);gap:16px;align-items:center}
+.crow .lab{font:600 14.5px/1.3 Montserrat,sans-serif}
+.crow .lab small{display:block;font:500 13px Inter;color:var(--mute);margin-top:3px}
+.crow.o .lab{color:var(--acc)}
+.crow img{width:100%;height:auto;border-radius:10px}
+.heads{display:grid;grid-template-columns:10.5em minmax(0,1fr);gap:16px;font-size:13px;color:var(--mute)}
+.heads div:last-child{display:grid;text-align:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tiles figure{margin:0}
+.tiles img{width:100%;border-radius:10px}
+.tiles figcaption{font:600 13.5px Montserrat,sans-serif;margin-top:7px}
+.tiles figcaption small{display:block;font:500 13px Inter;color:var(--mute)}
+.tiles .o figcaption{color:var(--acc)}
+/* bib */
+pre{background:var(--night);color:#e6e4ea;padding:22px;border-radius:14px;font:13.5px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:auto;margin:0}
+.copy{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:600 14px Montserrat;cursor:pointer}
+footer{padding:clamp(40px,5vw,64px) max(5vw,16px);background:var(--night);color:#a9a5b2;text-align:center;border-top:1px solid #2a2731}
+footer p{margin:0 auto;max-width:none}
+footer .ft{font:700 clamp(17px,1.7vw,22px)/1.35 Montserrat,sans-serif;letter-spacing:-.01em;color:#fff;text-wrap:balance}
+footer .fa{margin-top:14px;font-size:15.5px}
+footer a{color:inherit;text-decoration:none;transition:color .25s}footer a:hover{color:#ecebef}
+.bibh{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.copy:disabled{opacity:.45;cursor:not-allowed}
+.bibsoon{background:var(--night);color:#a9a5b2;border-radius:14px;padding:26px 24px;font:14.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+.bibsoon b{color:#ecebef;font-weight:600}
+@media(max-width:900px){.intro{grid-template-columns:minmax(0,1fr)}.losses{grid-template-columns:repeat(2,minmax(0,1fr))}.pairs{grid-template-columns:repeat(2,minmax(0,1fr))}.pairs .pair:nth-child(3){display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(3){border-left:0;padding-left:0}.stat:nth-child(n+3){border-top:1px solid #2a2731}}
+@media(max-width:600px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.losses,.pairs{grid-template-columns:minmax(0,1fr)}.pairs .pair:nth-child(3){display:grid}.row{grid-template-columns:minmax(0,1fr) 6.5em}.row .track{grid-column:1/-1;grid-row:2}.crow,.heads{grid-template-columns:minmax(0,1fr)}.crow{gap:6px}.heads div:first-child{display:none}.stats{grid-template-columns:minmax(0,1fr)}.stat+.stat{border-left:0;padding-left:0;border-top:1px solid #2a2731}}
+html.rm{scroll-behavior:auto}
+</style>
+</head>
+<body>
+<div class="topbar"><nav aria-label="Sections"><b>EquiIPped</b><a href="#benchmark">Benchmark</a><a href="#method">Method</a><a href="#gains">Gains</a><a href="#results">Downstream</a><a href="#real">Real world</a><a href="#bibtex">BibTeX</a></nav><div class="rprog" aria-hidden="true"><i id="rprog"></i></div></div>
+<script>
+{/* reading progress along the bottom of the top bar */
+ const b=document.getElementById("rprog"),de=document.documentElement;let q=0;
+ const u=()=>{q=0;const h=de.scrollHeight-innerHeight;b.style.setProperty("--p",h>0?Math.min(1,Math.max(0,scrollY/h)).toFixed(4):0)};
+ addEventListener("scroll",()=>{if(!q)q=requestAnimationFrame(u)},{passive:true});addEventListener("resize",u);new ResizeObserver(u).observe(de);u()}
+{/* narrow screens: the link row scrolls sideways; fade its right edge while more links are hidden */
+ const n=document.querySelector("nav"),m=()=>n.parentNode.classList.toggle("more",n.scrollLeft+n.clientWidth<n.scrollWidth-2);
+ n.addEventListener("scroll",m,{passive:true});new ResizeObserver(m).observe(n);m()}
+</script>
+
+<header class="hero">
+ <div class="wrap">
+  <h1>One Object, Many Forms</h1>
+  <p class="sub">Equivariant object representations in vision foundation models via post-training</p>
+  <div class="meta">
+   <div class="who">
+    <div class="names"><a href="https://danishsyedm.github.io/" target="_blank" rel="noopener">Syed Mohammed Danish</a><sup>*</sup>, <a href="https://rishubhpar.github.io/" target="_blank" rel="noopener">Rishubh Parihar</a><sup>*</sup>, <a href="https://cds.iisc.ac.in/faculty/venky/" target="_blank" rel="noopener">R. Venkatesh Babu</a></div>
+    <div><a href="https://val.cds.iisc.ac.in/index.html" target="_blank" rel="noopener">Vision and AI Lab</a>, <a href="https://www.iisc.ac.in/" target="_blank" rel="noopener">Indian Institute of Science, Bangalore</a></div>
+    <div class="eq">* Equal contribution</div>
+   </div>
+   <div class="btns">
+    <a class="btn" role="link" aria-disabled="true" title="Coming soon">Paper<small>soon</small></a>
+    <a class="btn ghost" role="link" aria-disabled="true" title="Coming soon">Code<small>soon</small></a>
+    <a class="btn ghost" role="link" aria-disabled="true" title="Coming soon">Demo<small>soon</small></a>
+    <a class="btn ghost" role="link" aria-disabled="true" title="Coming soon">Models<small>soon</small></a>
+    <a class="btn ghost" href="#bibtex" title="Coming soon">BibTeX<small>soon</small></a>
+   </div>
+  </div>
+  <div class="prob" id="prob">
+   <p class="pcap" id="pcap" aria-live="polite"></p>
+   <div class="stage s0" id="stage">
+    <figure class="col" id="cs"><div class="top"><div class="ipx"><span>Identity-preserving transformation</span><i></i><small>move + turn + clutter + new room</small></div><div class="enc"><b>𝓕</b><small>pretrained DINOv2</small></div></div><div class="ph"><img class="pca p" src="assets/teaser/pca_pre_s.webp" alt="Pretrained feature map of the source image"><img class="pca o" src="assets/teaser/pca_ours_s.webp" alt="EquiIPped feature map of the source image"></div><img class="rgb" src="assets/teaser/src.webp" alt="Source image: a toy squirrel"><figcaption><span class="c1">Source <i>I<sub>s</sub></i></span><span class="c2">Features 𝓕(<i>I<sub>s</sub></i>)</span></figcaption></figure>
+    <figure class="col" id="ct"><div class="top"><div class="enc"><b>𝓕</b><small>pretrained DINOv2</small></div></div><div class="ph"><img class="pca p" src="assets/teaser/pca_pre_t.webp" alt="Pretrained feature map of the transformed image"><img class="pca o" src="assets/teaser/pca_ours_t.webp" alt="EquiIPped feature map of the transformed image"></div><img class="rgb" src="assets/teaser/tgt.webp" alt="Transformed image: the same squirrel moved, turned, among clutter in a new room"><figcaption><span class="c1">Transformed <i>I<sub>t</sub></i></span><span class="c2">Features 𝓕(<i>I<sub>t</sub></i>)</span></figcaption></figure>
+    <svg class="links" id="links" aria-hidden="true"></svg>
+   </div>
+   <div class="pbar"><div class="pctl"><button type="button" id="pplay" aria-label="Pause">❚❚</button></div></div>
+  </div>
+ </div>
+</header>
+<div class="turbo" aria-hidden="true"></div>
+
+<section class="band" id="benchmark">
+ <div class="ipbg" id="ipbg" aria-hidden="true"></div>
+ <div class="wrap">
+  <div class="intro">
+   <h2>Identity-preserving (IP) transformations</h2>
+   <p>Transformations that change where an object is and what surrounds it, not what it is.</p>
+  </div>
+  <div class="levels">
+   <div><h3>Local equivariance</h3><p>Every point on the object keeps its feature, so the same physical point can be found again after the change.</p></div>
+   <div><h3>Global equivariance</h3><p>The object as a whole keeps its identity, so its pooled feature still picks out exactly that object.</p></div>
+  </div>
+  <div class="atoms" id="atoms"></div>
+  <div class="bar2" style="margin-top:28px"><div class="tabs" id="tf" role="group" aria-label="Transformation"></div></div>
+  <p class="desc" id="tfd"></p>
+  <div class="pairs" id="pairs"></div>
+
+  <div class="sub-h"><h3 style="font-size:clamp(24px,2.6vw,32px)">ObjectIP-Bench</h3></div>
+  <div class="bstats">
+   <div><b data-n="15076">15,076</b><span>image pairs, each a source and a transformed view</span></div>
+   <div><b data-n="148">148</b><span>scanned everyday objects (Google Scanned Objects), none used in training</span></div>
+   <div><b data-n="8">8</b><span>transformations: 5 single (about 2,100 pairs each), 3 combined (about 1,500 each)</span></div>
+   <div><b data-n="2000">2,000</b><span>ground-truth points on the object in every pair, each with its match and visibility</span></div>
+  </div>
+  <p class="note">Every pair stores RGB images, depth, object masks and poses, and dense ground-truth correspondences on the object.</p>
+  <div class="cur" id="cur" aria-label="How one benchmark pair is made">
+   <div class="cu-st">
+    <div class="cu-a">
+     <div class="cu-obj"><img src="assets/metrics/object.webp" alt="A scanned toy squirrel" loading="lazy"></div>
+     <div class="cu-sw">
+      <figure><div class="sw"><img src="assets/metrics/wall_s.webp" alt=""><img class="nx" src="assets/metrics/wall_t.webp" alt=""></div>wall</figure>
+      <figure><div class="sw"><img src="assets/metrics/floor_s.webp" alt=""><img class="nx" src="assets/metrics/floor_t.webp" alt=""></div>floor</figure>
+      <figure><div class="sw hd"></div>HDRI light</figure>
+     </div>
+     <small>1 of 148 held-out objects · ~2,900 materials · 1,154 HDRIs</small>
+    </div>
+    <div class="cu-r" aria-hidden="true"><svg viewBox="0 0 26 14"><path d="M1 7H23M17 2L23 7L17 12" fill="none" stroke="#6b6872" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="cu-im" id="cus"><img src="assets/metrics/src.webp" alt="Source render" loading="lazy"><img class="ly dp" src="assets/metrics/depth_s.webp" alt="" loading="lazy"><img class="ly mk" src="assets/metrics/mask_s.png" alt="" loading="lazy"><span class="ctag">Source Iₛ</span><span class="cgt"></span></div>
+    <div class="cu-x" aria-hidden="true"><span title="Background">Bg</span><span title="Clutter">Clut</span><span title="Occlusion">Occ</span><span title="Position">Pos</span><span title="Pose">Pose</span><span title="Position + pose + clutter">C1</span><span title="C1 + camera viewpoint">C2</span><span title="C1 + new background">C3</span></div>
+    <div class="cu-im" id="cut"><img src="assets/metrics/tgt.webp" alt="Transformed render" loading="lazy"><img class="ly dp" src="assets/metrics/depth_t.webp" alt="" loading="lazy"><img class="ly mk" src="assets/metrics/mask_t.png" alt="" loading="lazy"><span class="ctag">Transformed Iₜ</span><span class="cgt"></span></div>
+    <svg class="cu-corr" aria-hidden="true"></svg>
+   </div>
+   <div class="cu-cap"><span class="n">1</span><span class="tx">&nbsp;</span><button type="button" class="replay" id="cureplay" aria-label="Replay how a pair is made">↻ Replay</button></div>
+  </div>
+  <div class="levels" style="margin-top:26px">
+   <div><h3>Measuring local equivariance: APE</h3><p>Each ground-truth point in the source image is matched to its most similar feature in the transformed image. The average pixel error (APE) is the distance to the true location, as a percentage of the image size.</p>
+    <div class="mv" id="mvape"><div class="mv-top"><svg viewBox="0 0 1000 460" role="img" aria-label="Animated example of the point error, APE"></svg></div><div class="mv-st"><svg aria-hidden="true"></svg></div><div class="mv-cap"><span class="n">1</span><span class="tx">&nbsp;</span></div></div></div>
+   <div><h3>Measuring global equivariance: IoU-AUC</h3><p>The object's features in the source image are pooled into one vector and compared with every pixel of the transformed image. IoU-AUC measures how well this similarity map outlines the object, over all thresholds.</p>
+    <div class="mv" id="mviou"><div class="mv-top"><svg viewBox="0 0 1000 460" role="img" aria-label="Animated example of object localisation, IoU-AUC"></svg><canvas width="384" height="384"></canvas></div><div class="mv-st"><svg aria-hidden="true"></svg></div><div class="mv-cap"><span class="n">1</span><span class="tx">&nbsp;</span></div></div></div>
+  </div>
+  <p class="note mvnote">Both shown for pretrained DINOv2 on the pair made above. 16 of its 1,266 visible points are drawn; over all of them, APE is 11.5%.</p>
+
+  <div class="sub-h"><h3 style="font-size:clamp(24px,2.6vw,32px)">Today's foundation models drift</h3><p>Pretrained DINOv2, DINOv3 and V-JEPA 2.1, and two DINOv2 models fine-tuned for 3D correspondence in prior work, on the held-out pairs.</p></div>
+  <div class="mcols" id="bcols">
+   <div class="mcol"><h4>Local equivariance <span>point error</span></h4><div class="fig"><svg class="bch" data-m="ape" role="img" aria-label="Point error (APE) of existing vision foundation models for each transformation"></svg></div></div>
+   <div class="mcol"><h4>Global equivariance <span>object localisation</span></h4><div class="fig"><svg class="bch" data-m="iou" role="img" aria-label="Object localisation (IoU-AUC) of existing vision foundation models for each transformation"></svg></div></div>
+  </div>
+  <div class="key" id="bckey"></div>
+  <div class="finds">
+   <div><b>11–17×</b><p>Point error grows more than tenfold from a background change (0.25–0.56%) to a pose change (4.2–6.5%), and stays that high when changes are combined.</p></div>
+   <div><b>&lt;50%</b><p>No model localises the object with more than 50% IoU-AUC on any transformation; under combined changes V-JEPA 2.1 drops to about 20%.</p></div>
+   <div><b>A trade-off</b><p>Correspondence fine-tuning (3DCorrEnhance) lowers point error but loses the object; Splat-and-Distill keeps the object but not the points.</p></div>
+  </div>
+  <div class="cta"><button type="button" class="go" id="togains">See this chart after EquiIPped <span aria-hidden="true">↓</span></button><p>The same benchmark, with every backbone post-trained by our recipe.</p></div>
+ </div>
+</section>
+
+<section class="band alt" id="method">
+ <div class="wrap">
+  <div class="intro">
+   <h2>EquiIPped: one post-training recipe, two levels</h2>
+   <p>A short post-training stage, not a new model: the pretrained weights stay, and two small modules learn to keep each point and each object's features fixed as the image around it changes.</p>
+  </div>
+  <!--MFIG-->
+<style>
+.mbar{display:flex;justify-content:flex-end;margin:0 0 12px}
+.mfig{margin:0;background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(8px,1.2vw,14px);box-shadow:0 30px 60px -40px rgba(15,14,19,.25)}
+.mstk{display:grid}.mstk>*{grid-area:1/1}
+.mvid,.mdia img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;background:#fff}
+.mvid,.mdia{transition:opacity .35s,visibility .35s}
+.mdia{opacity:0;visibility:hidden;cursor:zoom-in}
+.mfig.dia .mvid{opacity:0;visibility:hidden}.mfig.dia .mdia{opacity:1;visibility:visible}
+.rm .mvid,.rm .mdia{transition:none}
+</style>
+<div class="mbar"><div class="tabs sm" id="mview" role="group" aria-label="Method figure"></div></div>
+<figure class="mfig" id="mfig"><div class="mstk">
+ <video id="mvid" class="mvid" muted playsinline loop autoplay preload="auto" disablepictureinpicture disableremoteplayback poster="assets/method/method_poster.webp" aria-label="Animated walkthrough of the EquiIPped architecture and its three losses">
+  <source src="assets/method/method.mp4" type="video/mp4">
+ </video>
+ <a class="mdia" id="mdia" href="assets/method/method_diagram.webp" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" title="Open the diagram at full size"><img src="assets/method/method_diagram.webp" alt="The full EquiIPped architecture diagram" loading="lazy" decoding="async"></a>
+</div></figure>
+<script>
+{/* plays like a GIF: muted, looping, no controls; only runs while on screen and while the animation (not the diagram) is shown */
+ const v=document.getElementById("mvid"),f=document.getElementById("mfig"),d=document.getElementById("mdia");let vis=false;
+ const sync=()=>{if(f.classList.contains("dia")||!vis){if(!v.paused)v.pause()}else if(!window.EQ_RM)v.play().catch(()=>{})};
+ window.EQ_MVIEW=k=>{const dia=k==="dia";f.classList.toggle("dia",dia);d.tabIndex=dia?0:-1;d.setAttribute("aria-hidden",!dia);v.setAttribute("aria-hidden",dia);sync()};
+ if(window.EQ_RM){v.removeAttribute("autoplay");v.pause();v.controls=true}
+ if("IntersectionObserver" in window)new IntersectionObserver(es=>{vis=es[0].isIntersecting;sync()},{threshold:.25}).observe(f);else vis=true}
+</script>
+<!--/MFIG-->
+  <div class="losses mnotes">
+   <div><h3>Stays close to the backbone</h3><p>A fourth term keeps patch-to-patch similarities close to the frozen model's.</p><p class="meq">ℒ = ℒ<sub>local</sub> + λ<sub>g</sub>(ℒ<sub>fg</sub> + ℒ<sub>id</sub>) + λ<sub>s</sub>ℒ<sub>sim</sub></p></div>
+   <div><h3>A drop-in replacement</h3><p>Pretrained weights plus LoRA and one residual 3×3 conv, both starting as the identity.</p></div>
+   <div><h3>Trained on rendered pairs</h3><p>84,924 pairs of 834 scanned objects, with masks and dense 3D correspondences.</p></div>
+   <div><h3>One recipe, every backbone</h3><p>Same settings for DINOv2, DINOv3 and V-JEPA&nbsp;2.1; about 75 min on four A100s.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="gains">
+ <div class="wrap">
+  <div class="intro">
+   <h2>The same benchmark, after EquiIPped</h2>
+   <p>The chart from <a href="#benchmark">ObjectIP-Bench</a> above, on the same held-out objects. Every pretrained backbone keeps its place and colour; after post-training, its mark moves to where EquiIPped puts it.</p>
+  </div>
+  <div class="bar2 gbar"><button type="button" class="replay" id="greplay" aria-label="Replay the animation">↻ Replay</button></div>
+  <div class="mcols" id="gcols">
+   <div class="mcol"><h4>Local equivariance <span>point error</span></h4><div class="fig"><svg class="gch" data-m="ape" role="img" aria-label="Point error (APE) of pretrained backbones and the same backbones after EquiIPped"></svg></div></div>
+   <div class="mcol"><h4>Global equivariance <span>object localisation</span></h4><div class="fig"><svg class="gch" data-m="iou" role="img" aria-label="Object localisation (IoU-AUC) of pretrained backbones and the same backbones after EquiIPped"></svg></div></div>
+  </div>
+  <div class="key" id="gkey"></div>
+  <div class="bstats gstats" id="gstats"></div>
+  <p class="note" id="gnote"></p>
+  <div class="finds" id="gfinds"></div>
+ </div>
+</section>
+
+<section class="band" id="results">
+ <div class="wrap">
+  <div class="intro">
+   <h2>Downstream tasks</h2>
+  </div>
+  <div class="bar2"><div class="tabs" id="dt" role="group" aria-label="Task"></div><div class="tabs" id="db" role="group" aria-label="Backbone"></div></div>
+  <div class="dsctl"><span class="lb" id="dvsl">Compare with</span><div class="tabs sm" id="dvs" role="group" aria-label="Baseline"></div><span class="sep" aria-hidden="true"></span><div class="tabs sm" id="dx" role="group" aria-label="Example"></div><button type="button" class="replay" id="dreplay" aria-label="Replay the comparison">↻ Replay</button></div>
+  <p class="desc" id="dsdesc"></p>
+  <div class="dstage" id="dstage"></div>
+  <div class="dsbar" id="dsbar">
+   <div class="dscore" id="dscore" aria-live="polite"></div>
+  </div>
+
+  <div class="sub-h" id="numh"><h3 style="font-size:clamp(24px,2.6vw,32px)">Quantitative results</h3><p>Full benchmarks, as in the paper's Table 2: PODS personalised detection and segmentation, ScanNet-1500 correspondence and TAP-Vid DAVIS point tracking.</p></div>
+  <div class="tabs" id="rb" role="group" aria-label="Backbone for downstream results"></div>
+  <div id="board"></div>
+  <div class="key" id="bkey"></div>
+ </div>
+</section>
+
+<section class="band night" id="real">
+ <div class="wrap">
+  <div class="intro"><h2>Real-world results</h2><p style="color:#a9a5b2">Real photos, never seen in training, all read the same way. The source object is coloured from left to right, and every pixel of the object in another photo takes the colour of its best feature match: a clean gradient means correct correspondences. Left of the line, the pretrained backbone; right, <span style="color:#ff8a70;font-weight:600">EquiIPped</span>.</p></div>
+
+  <div class="rsub first"><span class="num">1</span><div><h3>Real-world captures</h3><p>Two everyday objects photographed with a phone: moved, partly hidden, then surrounded by clutter.</p></div></div>
+  <div class="ctrl">
+   <div class="seg" id="bb" role="group" aria-label="Backbone"></div>
+   <div class="seg" id="ob" role="group" aria-label="Object"></div>
+   <span class="hint">Drag across a photo to compare</span>
+  </div>
+  <div class="strip" id="strip"></div>
+
+  <div class="rsub"><span class="num">2</span><div><h3>ORIDa: the points and the whole object</h3><p>ORIDa is a public dataset of real photos in which an object is moved within its scene or placed in a different one, with annotated object masks. Each example shows both levels: where the object's points land, and how strongly every pixel of the other photo resembles the source object (white: the true outline).</p></div></div>
+  <div class="ctrl">
+   <div class="seg" id="obb" role="group" aria-label="Backbone for ORIDa examples"></div>
+   <div class="seg" id="oex" role="group" aria-label="ORIDa example"></div>
+   <span class="hint">Drag either photo; both move together</span>
+  </div>
+  <div class="ovis" id="ovis"></div>
+  <p class="note" id="osel"></p>
+
+  <div class="rsub"><span class="num">3</span><div><h3>ORIDa: evaluation set</h3><p>Averages over every pair in our ORIDa evaluation set, in both kinds: objects moved within their scene, and objects placed in a different scene. Point error against RoMa pseudo ground truth; object localisation against the annotated masks. Bars show 95% bootstrap intervals.</p></div></div>
+  <div class="seg" id="ors" role="group" aria-label="ORIDa pair type"></div>
+  <div class="orw" id="orw"></div>
+  <div class="key" id="orkey"></div>
+  <p class="note" id="ornote"></p>
+ </div>
+</section>
+
+<section class="band" id="bibtex">
+ <div class="wrap">
+  <div class="bibh"><h2>BibTeX</h2></div>
+  <div class="bibsoon">Coming soon.</div>
+ </div>
+</section>
+
+<footer>
+ <div class="wrap">
+  <p class="ft">One Object, Many Forms: Equivariant Object Representations in Vision Foundation Models via Post-Training</p>
+  <p class="fa"><a href="https://val.cds.iisc.ac.in/index.html" target="_blank" rel="noopener">Vision and AI Lab (VAL)</a>, <a href="https://www.iisc.ac.in/" target="_blank" rel="noopener">Indian Institute of Science</a></p>
+ </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const tabs=(el,items,cur,fn)=>{el.innerHTML=items.map(([n,k,tip])=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}"${tip?` data-tip="${tip}" aria-label="${n}: ${tip}"`:""}>${n}</button>`).join("");el.onclick=e=>{const b=e.target.closest("button");if(!b)return;[...el.children].forEach(c=>c.setAttribute("aria-pressed",c===b));fn(b.dataset.k)}};
+
+/* ---- teaser: one example (the squirrel), looping like a GIF ----
+   0 photos (the transformed image arrives)  1 encoder appears under both, photos rise into thumbnails, features unroll below 𝓕
+   2 points on the object  3 pretrained matches  4 EquiIPped matches  -> fade, back to 0 */
+{
+const turbo=t=>{const r=0.13572138+t*(4.6153926+t*(-42.66032258+t*(132.13108234+t*(-152.94239396+t*59.28637943)))),g=0.09140261+t*(2.19418839+t*(4.84296658+t*(-14.18503333+t*(4.27729857+t*2.82956604)))),b=0.1066733+t*(12.64194608+t*(-60.58204836+t*(110.36276771+t*(-89.90310912+t*27.34824973))));const c=v=>Math.round(255*Math.max(0,Math.min(1,v)));return `rgb(${c(r)},${c(g)},${c(b)})`};
+const stage=document.getElementById("stage"),svgL=document.getElementById("links"),cap=document.getElementById("pcap");
+let T=null,step=0,tok=0,playing=!window.EQ_RM,timer=null,E=[],anim=null;
+const STEPS=5,HOLD=[1700,3000,1500,2300,3300];
+/* the caption types itself out, character by character (each character is laid out from the start, so nothing reflows) */
+let typeTok=0,typedMs=0;
+const typeCap=html=>{const my=++typeTok;cap.innerHTML=html;if(window.EQ_RM){typedMs=0;return}
+ const ch=[];const walk=n=>[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();
+  for(const t of c.textContent){const sp=document.createElement("span");sp.className="tc";sp.textContent=t;f.appendChild(sp);ch.push(sp)}c.replaceWith(f)}else walk(c)});
+ walk(cap);const per=22;typedMs=ch.length*per;cap.classList.add("typing");let k=0;const t0=performance.now();
+ const f=now=>{if(my!==typeTok)return;const n=Math.min(ch.length,Math.floor((now-t0)/per)+1);
+  while(k<n){ch[k].classList.add("on");k++}
+  if(k<ch.length)requestAnimationFrame(f);else cap.classList.remove("typing")};
+ requestAnimationFrame(f)};
+const caption=(st=step)=>[
+ `One object, after an <span class="ip">identity-preserving transformation</span>.`,
+ `A vision encoder 𝓕 turns each image into dense features.`,
+ `Points on the object look for their feature in the other image.`,
+ `Pretrained DINOv2: only <u>${T.acc_pre}%</u> find the right spot.`,
+ `With <em>EquiIPped</em>, ${T.acc_ours}% find it: the features follow the object.`][st];
+const rectOf=el=>{const a=el.getBoundingClientRect(),s=stage.getBoundingClientRect();return{x:a.left-s.left,y:a.top-s.top,w:a.width,h:a.height}};
+const draw=(pop=false)=>{if(!T)return;if(step<2){svgL.innerHTML="";return}
+ const rs=rectOf(document.querySelector("#cs .ph")),rt=rectOf(document.querySelector("#ct .ph"));
+ const xs=T.src.map(q=>q[0]),lo=Math.min(...xs),hi=Math.max(...xs);let s="";
+ T.src.forEach((q,i)=>{const col=turbo(.08+.84*(q[0]-lo)/Math.max(hi-lo,1e-6)),x1=rs.x+q[0]*rs.w,y1=rs.y+q[1]*rs.h;
+  if(step>=3&&E[i]){const [ex,ey]=E[i].pos,x2=rt.x+ex*rt.w,y2=rt.y+ey*rt.h,ok=E[i].ok;
+   s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ok?col:"#ff5a5a"}" stroke-width="${ok?2:1.6}" stroke-dasharray="${ok?"":"5 4"}" opacity=".9"/>`;
+   s+=ok?`<circle cx="${x2}" cy="${y2}" r="5.5" fill="${col}" stroke="#fff" stroke-width="1.5"/>`:`<path d="M${x2-5} ${y2-5}L${x2+5} ${y2+5}M${x2+5} ${y2-5}L${x2-5} ${y2+5}" stroke="#ff5a5a" stroke-width="2.6"/>`}
+  s+=`<circle class="kp${pop?" pop":""}" style="animation-delay:${i*70}ms" cx="${x1}" cy="${y1}" r="5.5" fill="${col}" stroke="#fff" stroke-width="1.5"/>`});
+ svgL.innerHTML=s};
+const animateTo=(key,dur)=>{const rs=rectOf(document.querySelector("#cs .ph")),rt=rectOf(document.querySelector("#ct .ph"));
+ /* start: current endpoints, or (first time) each source point in target-card coordinates, so the lines shoot across */
+ const start=T.src.map((q,i)=>E[i]?E[i].pos:[(rs.x+q[0]*rs.w-rt.x)/rt.w,(rs.y+q[1]*rs.h-rt.y)/rt.h]);
+ const goal=T[key],okGoal=T[key+"_ok"],okFrom=T.src.map((q,i)=>E[i]?E[i].ok:okGoal[i]);
+ cancelAnimationFrame(anim);const t0=performance.now();
+ const tick=t=>{const k=Math.min(1,(t-t0)/dur),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
+  E=goal.map((g,i)=>{const d=k>=1?1:Math.min(1,Math.max(0,e*1.3-i*0.02));return{pos:[start[i][0]+(g[0]-start[i][0])*d,start[i][1]+(g[1]-start[i][1])*d],ok:d>.7?okGoal[i]:okFrom[i]}});
+  draw();if(k<1)anim=requestAnimationFrame(tick)};anim=requestAnimationFrame(tick)};
+const later=(ms,f)=>{const my=tok;setTimeout(()=>{if(my===tok)f()},window.EQ_RM?0:ms)};
+const setStep=n=>{step=n;++tok;const c=stage.classList;
+ c.toggle("s0",step===0);c.toggle("enc-in",step>=1);c.toggle("match",step>=3);c.toggle("ours",step===4);c.remove("flow");
+ if(step===0){c.remove("up","feat");later(650,()=>c.remove("s0"))}
+ /* encoder appears under both photos -> photos rise into thumbnails -> F runs -> features unroll below it */
+ if(step===1){c.remove("up","feat");later(450,()=>c.add("up"));later(1250,()=>c.add("flow"));later(1550,()=>c.add("feat"));later(2700,()=>c.remove("flow"))}
+ if(step>=2)c.add("up","feat");
+ stage.querySelectorAll(".enc small").forEach(e=>e.textContent=step===4?"EquiIPped (DINOv2)":"pretrained DINOv2");
+ if(step<3){E=[];cancelAnimationFrame(anim)}
+ draw(step===2&&!window.EQ_RM);
+ if(step===3)animateTo("pre",900);
+ if(step===4)animateTo("ours",1100);
+ typeCap(caption())};
+/* the caption box keeps the height of the tallest caption, so typing never pushes the images down */
+const fitCap=()=>{if(!T)return;const m=cap.cloneNode(false);m.removeAttribute("id");m.setAttribute("aria-hidden","true");
+ Object.assign(m.style,{position:"absolute",visibility:"hidden",left:"0",right:"0",minHeight:"0",margin:"0 auto"});cap.parentElement.appendChild(m);let h=0;
+ for(let st=0;st<STEPS;st++){m.innerHTML=caption(st);h=Math.max(h,m.offsetHeight)}m.remove();cap.style.minHeight=h+"px"};
+addEventListener("resize",fitCap);
+const sched=()=>{clearTimeout(timer);if(!playing)return;
+ timer=setTimeout(()=>{if(step===STEPS-1){stage.classList.add("fade");timer=setTimeout(()=>{stage.classList.remove("fade");setStep(0);sched()},450)}else{setStep(step+1);sched()}},typedMs+HOLD[step])};
+const play=v=>{playing=v;const b=document.getElementById("pplay");b.textContent=v?"❚❚":"▶";b.setAttribute("aria-label",v?"Pause":"Play");sched()};
+document.getElementById("pplay").onclick=()=>play(!playing);
+new ResizeObserver(()=>draw()).observe(stage);
+fetch("assets/teaser/teaser.json").then(r=>r.json()).then(j=>{T=j;fitCap();document.fonts&&document.fonts.ready.then(fitCap);
+ setStep(window.EQ_RM?STEPS-1:0);play(playing)}).catch(()=>{cap.textContent="Animation data could not be loaded."});
+}
+/* ---- passive pair slideshow behind the IP-transformations intro (built when the section gets close) ---- */
+{const bg=document.getElementById("ipbg"),sec=document.getElementById("benchmark"),intro=sec.querySelector(".intro");
+ const IDS=["background_000106", "clutter_007843", "combo_clutter_background_position_pose_000539", "combo_clutter_position_pose_004025", "combo_clutter_position_pose_viewpoint_001748", "occlusion_007040", "pose_006861", "position_001518", "background_004278", "clutter_010601", "combo_clutter_background_position_pose_007419", "combo_clutter_position_pose_008707", "combo_clutter_position_pose_viewpoint_001829", "occlusion_007387", "pose_007335", "position_010042", "background_004810", "clutter_012386", "combo_clutter_background_position_pose_009351", "combo_clutter_position_pose_009821", "combo_clutter_position_pose_viewpoint_003278", "occlusion_012019", "pose_012534", "position_013270"];
+ let n=0,built=false;
+ const build=()=>{const rows=Array.from({length:n},(_,r)=>IDS.filter((_,i)=>i%n===r));
+  bg.innerHTML=rows.map((ids,r)=>{const t=ids.map(i=>`<img src="assets/ipbg/${i}.webp" alt="" decoding="async">`).join("");
+   return `<div class="iprow${r%2?" r":""}">${t}${t}</div>`}).join("");
+  /* a slow, even drift: about 16 px/s (rows differ a little), each row starting somewhere different */
+  bg.querySelectorAll(".iprow").forEach((row,r)=>{const d=row.scrollWidth/2/(16+r*3);row.style.setProperty("--dur",d.toFixed(1)+"s");row.style.animationDelay=(-d*(.17+.29*r)).toFixed(1)+"s"});
+  Promise.all([...bg.querySelectorAll("img")].slice(0,IDS.length).map(i=>i.decode().catch(()=>{}))).then(()=>bg.classList.add("ready"))};
+ /* height: down to the end of the intro; rows of about 150 px (2 on desktop, more when the intro stacks on phones) */
+ const fit=()=>{const h=Math.round(intro.getBoundingClientRect().bottom-sec.getBoundingClientRect().top+Math.min(64,parseFloat(getComputedStyle(intro).marginBottom)*.5))   /* ends a little below the panel, leaving clear space above the next headings */,k=Math.max(2,Math.round(h/170));
+  bg.style.setProperty("--h",h+"px");bg.style.setProperty("--n",k);bg.style.setProperty("--rh",Math.floor((h-44-16*(k-1))/k)+"px");   /* whole pixels: no seam under a moving row */if(k!==n){n=k;if(built)build()}};
+ new ResizeObserver(fit).observe(intro);fit();
+ if("IntersectionObserver" in window){
+  new IntersectionObserver(es=>{const x=es[0];if(x.isIntersecting&&!built){built=true;build()}bg.classList.toggle("run",x.isIntersecting)},{rootMargin:"400px 0px"}).observe(bg)}
+ else{built=true;build();bg.classList.add("run")}}
+/* ---- hero comparison ---- */
+const BB=[["DINOv2","dinov2"],["DINOv3","dinov3"],["V-JEPA 2.1","v_jepa_2_1"]];
+const OBJ={keyboard:{n:"Keyboard",s:["46","47","50","52"]},stand:{n:"Laptop stand",s:["53","56","57","59"]}};
+const COLS=[["Source","coloured by position"],["Moved","position"],["Occluded","occluder"],["Clutter + occluder","combined"]];
+let bb="dinov2",ob="keyboard",cut=50,touched=false;
+const strip=$("#strip");
+const setCut=v=>{cut=Math.max(0,Math.min(100,v));strip.style.setProperty("--cut",cut+"%")};
+const drawStrip=()=>{const S=OBJ[ob].s;
+ strip.innerHTML=S.map((st,i)=>i===0?`<div><div class="tile src"><img src="assets/real/${ob}_${st}_${bb}.webp" alt="Source photo, object coloured by horizontal position"></div><div class="cap">${COLS[0][0]}<small>${COLS[0][1]}</small></div></div>`:
+ `<div><div class="tile cmpt"><img src="assets/real/${ob}_${st}_${bb}.webp" alt="Pretrained correspondences"><img class="top" src="assets/real/${ob}_${st}_ours_${bb}.webp" alt="EquiIPped correspondences"><div class="bar"></div><div class="knob"></div><span class="tag l">Pretrained</span><span class="tag r">Ours</span></div><div class="cap">${COLS[i][0]}<small>${COLS[i][1]}</small></div></div>`).join("");setCut(cut)};
+tabs($("#bb"),BB,bb,k=>{bb=k;drawStrip()});
+tabs($("#ob"),Object.entries(OBJ).map(([k,o])=>[o.n,k]),ob,k=>{ob=k;drawStrip()});
+const fromEvent=e=>{const t=e.target.closest(".cmpt");if(!t)return;touched=true;const r=t.getBoundingClientRect();setCut((e.clientX-r.left)/r.width*100)};
+strip.addEventListener("pointerdown",e=>{fromEvent(e);const t=e.target.closest(".cmpt");if(t)t.setPointerCapture(e.pointerId)});
+strip.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons)fromEvent(e)});
+drawStrip();
+const realSweep=()=>{if(window.EQ_RM||touched)return;let t0=null;const sweep=t=>{if(touched)return;t0??=t;const p=(t-t0)/1000;if(p>5.4){setCut(50);return}setCut(50+36*Math.sin(p*1.16));requestAnimationFrame(sweep)};requestAnimationFrame(sweep)};
+
+/* ---- benchmark section (no fine-tuned model here): explorer, cards, stats, chart, motion ---- */
+const RM=window.EQ_RM;
+const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,easeO=t=>1-Math.pow(1-t,3);
+const easeB=t=>1+2.2*Math.pow(t-1,3)+1.2*Math.pow(t-1,2);   /* rise with a soft overshoot */
+/* charts: fn runs when el is well in view (40% of it, or half the screen), and again after it has left the screen entirely */
+const onView=(el,fn)=>{if(!("IntersectionObserver" in window))return fn();let out=true;
+ new IntersectionObserver(es=>es.forEach(x=>{const big=x.intersectionRatio>=.4||x.intersectionRect.height>=innerHeight*.5;
+  if(x.isIntersecting&&big&&out){out=false;fn()}else if(!x.isIntersecting)out=true}),{threshold:[0,.1,.2,.3,.4,.6]}).observe(el)};
+/* y-axis label of a chart, with an arrow pointing the better way (down: lower is better) */
+const ylab=(gA,txt,lower,T,ph)=>{const g=document.createElementNS("http://www.w3.org/2000/svg","g");g.setAttribute("class","yl");g.setAttribute("transform",`translate(13 ${(T+ph/2).toFixed(1)}) rotate(-90)`);
+ g.innerHTML=`<text text-anchor="middle">${txt}</text>`;gA.appendChild(g);const w=g.firstChild.getComputedTextLength()||txt.length*6.4;
+ const a=lower?-(w/2+7):w/2+7,b=lower?a-20:a+20,h=lower?-1:1;
+ g.insertAdjacentHTML("beforeend",`<path d="M${a.toFixed(1)} -4H${b.toFixed(1)}M${(b-h*5.5).toFixed(1)} -8.5L${b.toFixed(1)} -4L${(b-h*5.5).toFixed(1)} .5" fill="none" stroke="var(--ink)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`)};
+/* sliding pill behind the pressed tab */
+const pill=el=>{el.classList.add("pl");const p=document.createElement("span");p.className="pill";p.setAttribute("aria-hidden","true");el.appendChild(p);let first=true;
+ const go=()=>{const b=el.querySelector("button[aria-pressed=true]");if(!b)return;if(first||RM)p.style.transition="none";Object.assign(p.style,{left:b.offsetLeft+"px",top:b.offsetTop+"px",width:b.offsetWidth+"px",height:b.offsetHeight+"px"});if(first||RM){p.offsetWidth;p.style.transition=""}first=false};
+ el.addEventListener("click",()=>requestAnimationFrame(go));new ResizeObserver(go).observe(el);go();return go};
+const PAIRS={background:["background_000106","background_004810","background_004278"],position:["position_001518","position_013270","position_010042"],pose:["pose_007335","pose_006861","pose_012534"],occlusion:["occlusion_012019","occlusion_007040","occlusion_007387"],clutter:["clutter_012386","clutter_010601","clutter_007843"],combo_clutter_position_pose:["combo_clutter_position_pose_009821","combo_clutter_position_pose_004025","combo_clutter_position_pose_008707"],combo_clutter_position_pose_viewpoint:["combo_clutter_position_pose_viewpoint_003278","combo_clutter_position_pose_viewpoint_001829","combo_clutter_position_pose_viewpoint_001748"],combo_clutter_background_position_pose:["combo_clutter_background_position_pose_007419","combo_clutter_background_position_pose_009351","combo_clutter_background_position_pose_000539"]};
+const TF=[["background","Background","new wall, floor and lighting"],["position","Position","the object moves across the floor"],["pose","Pose","the object turns by 30–75°"],["occlusion","Occlusion","an occluder hides 20–70% of the object"],["clutter","Clutter","7–10 distractor objects are added"],["combo_clutter_position_pose","C1","position, pose and clutter together"],["combo_clutter_position_pose_viewpoint","C2","C1 plus a camera viewpoint change"],["combo_clutter_background_position_pose","C3","C1 plus a new background"]];
+const FULL={C1:"Position + Pose + Clutter",C2:"C1 + camera viewpoint change",C3:"C1 + new background"};
+let tf="pose",ptok=0;
+const pdesc=()=>{const t=TF.find(x=>x[0]===tf);return `<b>${t[1]}${FULL[t[1]]?` (${FULL[t[1]]})`:""}</b>: ${t[2]}. Source on the left, transformed on the right.`};
+const phtml=()=>PAIRS[tf].map(j=>`<div class="pair"><img src="assets/pairs/${j}_0.webp" alt="Source" loading="lazy" decoding="async"><img src="assets/pairs/${j}_1.webp" alt="Transformed" loading="lazy" decoding="async"></div>`).join("");
+const drawPairs=anim=>{const my=++ptok,pe=$("#pairs"),de=$("#tfd");
+ if(!anim||RM){de.innerHTML=pdesc();pe.innerHTML=phtml();return}
+ const pre=Promise.all(PAIRS[tf].flatMap(j=>[0,1].map(v=>{const i=new Image();i.src=`assets/pairs/${j}_${v}.webp`;return i.decode().catch(()=>{})})));
+ pe.classList.add("out");de.classList.add("out");
+ Promise.all([pre,new Promise(r=>setTimeout(r,280))]).then(()=>{if(my!==ptok)return;de.innerHTML=pdesc();pe.classList.add("swap");pe.innerHTML=phtml();pe.classList.remove("out");de.classList.remove("out")})};
+const syncCards=()=>document.querySelectorAll("#atoms button").forEach(c=>c.setAttribute("aria-pressed",c.dataset.k===tf));
+tabs($("#tf"),TF.map(([k,n])=>[n,k,FULL[n]]),tf,k=>{if(k===tf)return;tf=k;drawPairs(true);syncCards()});
+pill($("#tf"));
+tabs($("#mview"),[["Animation","vid"],["Full diagram","dia"]],"vid",k=>window.EQ_MVIEW(k));pill($("#mview"));
+drawPairs(false);
+{
+const ATOMS=[["background","Background","new wall, floor and lighting"],["position","Position","moved across the floor"],["pose","Pose","turned by 30–75°"],["occlusion","Occlusion","20–70% hidden by an occluder"],["clutter","Clutter","7–10 other objects added"]];
+const el=$("#atoms");
+el.innerHTML=ATOMS.map(([k,n,d])=>`<button type="button" data-k="${k}" aria-pressed="${k===tf}"><span class="thumbs"><img src="assets/pairs/${PAIRS[k][0]}_0.webp" alt="" loading="lazy"><img src="assets/pairs/${PAIRS[k][0]}_1.webp" alt="" loading="lazy"></span><b>${n}</b><span>${d}</span></button>`).join("");
+el.onclick=e=>{const b=e.target.closest("button");if(!b)return;const t=document.querySelector(`#tf button[data-k="${b.dataset.k}"]`);if(t)t.click()};
+
+/* ---- how one ObjectIP-Bench pair is made, then how APE and IoU-AUC are measured on it (pair 9172, C3; assets/metrics, viz/page_metric_assets.py) ---- */
+{
+const MP="assets/metrics/",SVGNS="http://www.w3.org/2000/svg";
+/* a restartable timeline: later(ms,fn) is cancelled by the next play */
+const timeline=()=>{let T=[];return {later:(ms,f)=>T.push(setTimeout(f,ms)),stop:()=>{T.forEach(clearTimeout);T=[]}}};
+const caption=(root,CAP,tl)=>i=>{const n=root.querySelector(".n"),tx=root.querySelector(".tx");n.textContent=i+1;tx.classList.add("sw");tl.later(180,()=>{tx.textContent=CAP[i];tx.classList.remove("sw")})};
+const reset=(el,cls)=>{el.classList.add("nt");el.classList.remove(...cls);el.offsetWidth;el.classList.remove("nt")};
+fetch(MP+"metrics.json").then(r=>r.json()).then(MJ=>{
+/* 1. curation */
+{const cur=$("#cur"),st=cur.querySelector(".cu-st"),sv=cur.querySelector(".cu-corr"),chips=[...cur.querySelectorAll(".cu-x span")],gts=[...cur.querySelectorAll(".cu-im .cgt")],tl=timeline();
+ const cap=caption(cur.querySelector(".cu-cap"),["Pick an object never used in training, wall and floor materials, and an HDRI light.","Render the source view Iₛ: the object at a fixed position and pose.","Apply an identity-preserving transformation and render Iₜ from the same scene.","Store ground truth for both views: depth, object masks and 2,000 point matches."],tl);
+ const lines=grow=>{const r=st.getBoundingClientRect(),a=$("#cus").getBoundingClientRect(),b=$("#cut").getBoundingClientRect();sv.setAttribute("viewBox",`0 0 ${r.width} ${r.height}`);
+  sv.innerHTML=MJ.corr.map(([xa,ya,xb,yb],n)=>{const x1=a.left-r.left+xa*a.width,y1=a.top-r.top+ya*a.height,x2=b.left-r.left+xb*b.width,y2=b.top-r.top+yb*b.height,L=Math.hypot(x2-x1,y2-y1).toFixed(1),c=`hsl(${(n*137.5)%360} 78% 56%)`;
+   return `<g style="--d:${n*30}ms"><line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c}" stroke-width="1.4" stroke-opacity=".85" stroke-dasharray="${L}" style="stroke-dashoffset:${grow?L:0}"/><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="2.6" fill="${c}" stroke="#fff" stroke-width=".8"/><circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="2.6" fill="${c}" stroke="#fff" stroke-width=".8"/></g>`}).join("");
+  if(grow){sv.getBoundingClientRect();sv.querySelectorAll("line").forEach(l=>l.style.strokeDashoffset=0)}};
+ const gt=t=>gts.forEach(g=>g.textContent=t);
+ const play=()=>{tl.stop();reset(cur,["s1","s2","s3","s4","bg2","gt","dp","mk","cr"]);chips.forEach(c=>c.classList.remove("on"));sv.innerHTML="";gt("");
+  cap(0);cur.classList.add("s1");
+  tl.later(2200,()=>{cap(1);cur.classList.add("s2")});
+  tl.later(4400,()=>{cap(2);cur.classList.add("s3");chips.forEach((c,i)=>tl.later(300+i*210,()=>{chips.forEach(x=>x.classList.remove("on"));c.classList.add("on")}));
+   tl.later(300+8*210,()=>cur.classList.add("bg2"));tl.later(300+8*210+500,()=>cur.classList.add("s4"))});
+  tl.later(8600,()=>{cap(3);gt("depth");cur.classList.add("gt","dp")});
+  tl.later(10000,()=>{cur.classList.remove("dp");cur.classList.add("mk");gt("object mask")});
+  tl.later(11400,()=>{cur.classList.remove("mk");gt("point matches (40 of 2,000 drawn)");cur.classList.add("cr");lines(true)})};
+ new ResizeObserver(()=>{if(cur.classList.contains("cr"))lines(false)}).observe(st);
+ $("#cureplay").onclick=play;onView(cur,play)}
+
+/* shared: the two images of the pair inside one 1000×460 svg (Iₛ at x 0, Iₜ at x 540) */
+const frame2=(sv,id,mid)=>{sv.innerHTML=`<defs><clipPath id="${id}a"><rect width="460" height="460" rx="18"/></clipPath><clipPath id="${id}b"><rect x="540" width="460" height="460" rx="18"/></clipPath></defs>
+ <image href="${MP}src.webp" width="460" height="460" clip-path="url(#${id}a)"/><image href="${MP}tgt.webp" x="540" width="460" height="460" clip-path="url(#${id}b)"/>${mid||""}
+ <g class="tg"><rect x="12" y="12" width="56" height="42" rx="21"/><text x="40" y="43" text-anchor="middle">Iₛ</text><rect x="552" y="12" width="56" height="42" rx="21"/><text x="580" y="43" text-anchor="middle">Iₜ</text></g>`};
+const P=(x,y,o)=>[(o||0)+x*460,y*460];
+/* 2. APE */
+{const mv=$("#mvape"),sv=mv.querySelector(".mv-top svg"),ss=mv.querySelector(".mv-st svg"),tl=timeline(),pts=MJ.points;
+ const cap=caption(mv.querySelector(".mv-cap"),["Ground-truth points on the object in Iₛ.","Each takes its most similar feature in Iₜ.","Error: the distance to the true match (ring).","APE: the average error, as % of the image size."],tl);
+ const col=i=>`hsl(${(i*137.5+20)%360} 80% 55%)`;let h="";
+ pts.forEach((p,i)=>{const [sx,sy]=P(...p.src),[px,py]=P(...p.pred,540),[gx,gy]=P(...p.gt,540),d=i*55;
+  h+=`<path class="cv" pathLength="1" style="--d:${d}ms" d="M${sx.toFixed(1)} ${sy.toFixed(1)}Q${((sx+px)/2).toFixed(1)} ${(Math.min(sy,py)-70).toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)}" fill="none" stroke="${col(i)}" stroke-width="3"/>`;
+  h+=`<line class="er" pathLength="1" style="--d:${d}ms" x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${gx.toFixed(1)}" y2="${gy.toFixed(1)}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+  h+=`<circle class="gr" style="--d:${d}ms" cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="11" fill="none" stroke="#fff" stroke-width="3.5"/>`;
+  h+=`<circle class="sd" style="--d:${d}ms" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="8" fill="${col(i)}" stroke="#fff" stroke-width="2.5"/><circle class="pd" style="--d:${d+500}ms" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="8" fill="${col(i)}" stroke="#fff" stroke-width="2.5"/>`});
+ frame2(sv,"mva",`<g style="filter:drop-shadow(0 0 2px rgba(0,0,0,.55))">${h}</g>`);
+ const avg=pts.reduce((s,p)=>s+p.err_pct,0)/pts.length,MX=35;
+ const strip=()=>{const W=ss.clientWidth||400,L=10,R=12,x=v=>L+(W-L-R)*v/MX,y0=52;
+  ss.innerHTML=`<line x1="${L}" x2="${W-R}" y1="${y0}" y2="${y0}" stroke="#d9d6dd"/>`+[0,10,20,30].map(t=>`<line x1="${x(t)}" x2="${x(t)}" y1="${y0}" y2="${y0+5}" stroke="#b9b5bf"/><text x="${x(t)}" y="${y0+19}" text-anchor="middle">${t}%</text>`).join("")+
+   `<text x="${L}" y="${y0+35}">error of each point, % of image size</text>`+
+   pts.map((p,i)=>`<circle class="ed" style="--d:${i*45}ms" cx="${x(p.err_pct).toFixed(1)}" cy="${y0-9-(i%3)*9}" r="5.5" fill="${col(i)}" stroke="#fff" stroke-width="1.5"/>`).join("")+
+   `<g class="mm"><line x1="${x(avg)}" x2="${x(avg)}" y1="12" y2="${y0+3}" stroke="var(--ink)" stroke-width="2"/><text x="${x(avg)+7}" y="22">average = APE ${avg.toFixed(1)}%</text></g>`};
+ strip();new ResizeObserver(strip).observe(ss);
+ const play=()=>{tl.stop();reset(mv,["s1","s2","s3","s4"]);cap(0);mv.classList.add("s1");
+  tl.later(1700,()=>{cap(1);mv.classList.add("s2")});tl.later(4300,()=>{cap(2);mv.classList.add("s3")});tl.later(6600,()=>{cap(3);mv.classList.add("s4")})};
+ onView(mv,play)}
+/* 3. IoU-AUC */
+{const mv=$("#mviou"),sv=mv.querySelector(".mv-top svg"),cv=mv.querySelector("canvas"),ss=mv.querySelector(".mv-st svg"),tl=timeline(),TA=MJ.taus,IO=MJ.iou_curve;
+ const cap=caption(mv.querySelector(".mv-cap"),["The object's features are pooled into one vector.","It is compared with every pixel of Iₜ.","Threshold the map; IoU with the true mask.","IoU-AUC: the area under IoU over all thresholds."],tl);
+ const TAN=["#c98a3c","#e2a95e","#b8742f","#efcf9c","#d79a4a","#a86a2a"];
+ frame2(sv,"mvi",`<image class="ovl" href="${MP}dim_s.png" width="460" height="460" clip-path="url(#mvia)"/><image class="ovl" href="${MP}outline_s.png" width="460" height="460"/>
+  <image class="heat" href="${MP}sim_pre_heat.webp" x="540" width="460" height="460" clip-path="url(#mvib)"/>
+  ${TAN.map((c,i)=>`<rect class="cell" style="--d:${300+i*110}ms" x="485" y="${160+i*24}" width="30" height="20" rx="4" fill="${c}"/>`).join("")}
+  <path class="cell" style="--d:950ms" d="M465 230H479M474 224L480 230L474 236M521 230H535M530 224L536 230L530 236" fill="none" stroke="#6b6872" stroke-width="3" stroke-linecap="round"/>`);
+ /* threshold sweep on the 8-bit similarity map */
+ const ctx=cv.getContext("2d"),off=document.createElement("canvas");off.width=off.height=192;const octx=off.getContext("2d");let SIM=null;const OUT=new Image();OUT.src=MP+"outline_t.png";
+ const im=new Image();im.onload=()=>{octx.drawImage(im,0,0,192,192);const d=octx.getImageData(0,0,192,192).data;SIM=new Uint8Array(192*192);for(let i=0;i<SIM.length;i++)SIM[i]=d[i*4]};im.src=MP+"sim192.png";
+ const thr=t=>{if(!SIM)return;const id=octx.createImageData(192,192),d=id.data,th=t*255;for(let i=0;i<SIM.length;i++)if(SIM[i]>=th){d[i*4]=70;d[i*4+1]=134;d[i*4+2]=251;d[i*4+3]=165}
+  octx.putImageData(id,0,0);ctx.clearRect(0,0,384,384);ctx.drawImage(off,0,0,384,384);if(OUT.complete)ctx.drawImage(OUT,0,0,384,384)};
+ const at=t=>{const k=Math.min(TA.length-2,Math.floor(t*(TA.length-1))),f=t*(TA.length-1)-k;return IO[k]+(IO[k+1]-IO[k])*f};
+ let tc=0,fin=false;
+ const strip=()=>{const W=ss.clientWidth||400,H=96,L=30,R=10,T=8,B=24,x=t=>L+(W-L-R)*t,y=v=>T+(H-T-B)*(1-v);
+  const n=Math.max(1,Math.round(tc*(TA.length-1))),pts=TA.slice(0,n+1).map((t,i)=>[x(t),y(IO[i])]);if(tc<1)pts[pts.length-1]=[x(tc),y(at(tc))];
+  const line="M"+pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L"),area=line+`L${pts[pts.length-1][0].toFixed(1)} ${y(0)}L${x(0)} ${y(0)}Z`;
+  ss.innerHTML=`<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="#d9d6dd"/><line x1="${L}" x2="${L}" y1="${y(0)}" y2="${y(1)}" stroke="#d9d6dd"/>`+
+   `<text x="${L-6}" y="${y(1)+4}" text-anchor="end">1</text><text x="${L-6}" y="${y(0)+4}" text-anchor="end">0</text><text x="${L-6}" y="${(y(.5)+4)}" text-anchor="end">IoU</text>`+
+   [0,.5,1].map(t=>`<text x="${x(t)}" y="${H-6}" text-anchor="middle">${t}</text>`).join("")+`<text x="${x(.25)}" y="${H-6}" text-anchor="middle">threshold</text>`+
+   (tc>0?`<path d="${area}" fill="#4686fb" fill-opacity="${fin?.3:.12}" style="transition:fill-opacity .5s"/><path d="${line}" fill="none" stroke="#2f6fe0" stroke-width="2.2" stroke-linejoin="round"/>`:"")+
+   (tc>0&&!fin?`<line x1="${x(tc)}" x2="${x(tc)}" y1="${y(0)}" y2="${y(1)}" stroke="#2f6fe0" stroke-dasharray="3 3"/><circle cx="${x(tc)}" cy="${y(at(tc))}" r="4.5" fill="#2f6fe0" stroke="#fff" stroke-width="1.5"/><text class="ro" x="${W-R}" y="${y(1)+4}" text-anchor="end">t ${tc.toFixed(2)} · IoU ${at(tc).toFixed(2)}</text>`:"")+
+   (fin?`<text class="ro" x="${x(.5)}" y="${y(.22)}" text-anchor="middle">IoU-AUC = ${MJ.iou_auc_pct.toFixed(0)}%</text>`:"")};
+ strip();new ResizeObserver(strip).observe(ss);
+ let raf=0;const sweep=()=>{const t0=performance.now(),D=3600;const f=now=>{tc=Math.min(1,(now-t0)/D);thr(tc);strip();if(tc<1)raf=requestAnimationFrame(f);else{tl.later(250,()=>{fin=true;cap(3);mv.classList.add("s4");strip()})}};raf=requestAnimationFrame(f)};
+ const play=()=>{tl.stop();cancelAnimationFrame(raf);tc=0;fin=false;strip();reset(mv,["s1","s2","s3","s4"]);ctx.clearRect(0,0,384,384);cap(0);mv.classList.add("s1");
+  tl.later(2000,()=>{cap(1);mv.classList.add("s2")});tl.later(4200,()=>{cap(2);thr(0);mv.classList.add("s3");sweep()})};
+ onView(mv,play)}
+}).catch(()=>{});
+}
+/* charts of existing models: one per metric, side by side (local | global), the same grid as the two levels above */
+const BM=[["dinov2","DINOv2","#0072B2",0],["dinov3","DINOv3","#56B4E9",0],["vjepa","V-JEPA 2.1","#E69F00",0],["3dce","3DCorrEnhance","#D55E00",1],["snd","Splat-and-Distill","#009E73",1]];
+const LAB=["Bg","Clut","Occ","Pos","Pose","C1","C2","C3"],FULLX={Bg:"Background",Clut:"Clutter",Occ:"Occlusion",Pos:"Position",Pose:"Pose",C1:"C1: Position + Pose + Clutter",C2:"C2: C1 + camera viewpoint",C3:"C3: C1 + new background"};
+const NS="http://www.w3.org/2000/svg";
+let D=null,shown=RM||!("IntersectionObserver" in window);
+const keyEl=$("#bckey");
+keyEl.innerHTML=BM.map(([k,lab,col,ft])=>`<span data-k="${k}"><i style="background:${col};${ft?"border-radius:2px;transform:rotate(45deg)":""}"></i>${lab}${ft?" (DINOv2 fine-tune)":""}</span>`).join("");
+const charts=[...document.querySelectorAll("#bcols .bch")].map(sv=>{const met=sv.dataset.m,fig=sv.parentElement,tip=document.createElement("div");tip.className="btip";tip.setAttribute("aria-hidden","true");fig.appendChild(tip);
+ sv.innerHTML='<g></g><g></g><g></g>';const [gB,gA,gM]=sv.children,marks=[];
+ BM.forEach(([k,lab,col,ft],j)=>LAB.forEach((_,i)=>{const g=document.createElementNS(NS,"g");g.setAttribute("class","pt");g.innerHTML=`<circle r="12" fill="transparent"/>`+(ft?`<rect x="-5" y="-5" width="10" height="10" rx="1.5" fill="${col}" stroke="#fff" stroke-width="1.5" transform="rotate(45)"/>`:`<circle r="6" fill="${col}" stroke="#fff" stroke-width="1.5"/>`);gM.appendChild(g);marks.push({k,lab,j,i,el:g,x:0,y:0,o:0})}));
+ let G={},raf=0;const log=met==="ape";
+ const layout=()=>{const W=sv.clientWidth,H=sv.clientHeight,L=W<420?40:50,R=6,T=26,ph=H-T-34,cw=(W-L-R)/8;
+  const vals=BM.flatMap(([k])=>D[k][met]),mn=Math.min(...vals),mx=Math.max(...vals);let lo,hi,ticks;
+  if(log){lo=mn/1.4;hi=mx*1.4;ticks=[0.2,0.3,0.5,1,2,3,5,10].filter(t=>t>=lo&&t<=hi)}else{lo=Math.floor((mn-4)/10)*10;hi=Math.ceil((mx+4)/10)*10;ticks=[];for(let t=lo;t<=hi;t+=10)ticks.push(t)}
+  const y=v=>log?T+ph*(1-(Math.log10(v)-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo))):T+ph*(1-(v-lo)/(hi-lo));
+  G={W,H,L,R,T,ph,cw,y,ticks,gap:Math.min(cw*.15,11)}};
+ const axes=fade=>{const {W,H,L,R,T,ph,cw,y,ticks}=G;
+  gB.innerHTML=`<rect x="${L+5*cw}" y="${T}" width="${3*cw}" height="${ph}" rx="6" fill="#f3f1ee"/>`+LAB.map((k,i)=>`<text class="t" x="${L+cw*(i+.5)}" y="${H-10}" text-anchor="middle">${k}</text>`).join("")+`<text x="${L+cw*2.5}" y="${T-10}" text-anchor="middle">single changes</text><text x="${L+cw*6.5}" y="${T-10}" text-anchor="middle">combined</text>`;
+  gA.innerHTML=ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="#e6e4ea"/><text x="${L-7}" y="${y(t)+4}" text-anchor="end">${t}</text>`).join("");
+  ylab(gA,log?"APE % (log), lower is better":"IoU-AUC %, higher is better",log,T,ph);
+  if(fade&&!RM){gA.classList.remove("axin");gA.getBoundingClientRect();gA.classList.add("axin")}};
+ const target=m=>[G.L+G.cw*(m.i+.5)+(m.j-2)*G.gap,G.y(D[m.k][met][m.i])];
+ const place=(m,x,y,o)=>{m.x=x;m.y=y;m.o=o;m.el.setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)})`);m.el.style.opacity=o};
+ const draw=mode=>{if(!D||!sv.clientWidth)return;layout();axes(mode==="intro");cancelAnimationFrame(raf);const tg=marks.map(target);
+  if(mode==="jump"||RM){marks.forEach((m,n)=>place(m,tg[n][0],tg[n][1],shown?1:0));return}
+  const from=marks.map((m,n)=>[tg[n][0],G.T+G.ph+10,0]),dur=1500,t0=performance.now();
+  const step=now=>{let done=true;marks.forEach((m,n)=>{const d=m.i*70+m.j*45;let p=(now-t0-d)/dur;if(p<1)done=false;p=Math.max(0,Math.min(1,p));const e=easeB(p);
+   place(m,from[n][0]+(tg[n][0]-from[n][0])*e,from[n][1]+(tg[n][1]-from[n][1])*e,Math.min(1,p*2.2))});if(!done)raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step)};
+ new ResizeObserver(()=>draw("jump")).observe(sv);
+ gM.addEventListener("pointerover",e=>{const g=e.target.closest(".pt");if(!g)return;const m=marks[[...gM.children].indexOf(g)],v=D[m.k][met][m.i];hl(m.k);
+  tip.innerHTML=`<b>${m.lab}</b> · ${FULLX[LAB[m.i]]}<br>${log?`point error ${v}%`:`IoU-AUC ${v}%`}`;tip.style.left=m.x+"px";tip.style.top=m.y+"px";tip.classList.add("on")});
+ gM.addEventListener("pointerleave",()=>{hl(null);tip.classList.remove("on")});
+ return {sv,marks,draw,tip}});
+/* hover: one model, in both charts */
+const hl=k=>{charts.forEach(c=>{c.marks.forEach(m=>m.el.classList.toggle("hl",m.k===k));c.sv.toggleAttribute("data-hl",!!k)});keyEl.toggleAttribute("data-hl",!!k);[...keyEl.children].forEach(c=>c.classList.toggle("hl",c.dataset.k===k))};
+keyEl.addEventListener("pointerover",e=>{const c=e.target.closest("[data-k]");if(c)hl(c.dataset.k)});
+keyEl.addEventListener("pointerleave",()=>hl(null));
+let seen=false;const play=()=>{shown=true;charts.forEach(c=>{c.tip.classList.remove("on");c.draw("intro")})};
+if(!RM)onView($("#bcols"),()=>{seen=true;if(D)play()});
+fetch("assets/bench.json").then(r=>r.json()).then(j=>{D=j.bench;charts.forEach(c=>c.draw("jump"));if(seen&&!RM)play()});
+
+/* scroll reveal with stagger, count-up numbers */
+const sec=$("#benchmark");
+const count=b=>{const n=+b.dataset.n,suf=b.dataset.suf||"",t0=performance.now(),f=now=>{const p=Math.min(1,(now-t0)/1500);b.textContent=Math.round(n*easeO(p)).toLocaleString("en")+suf;if(p<1)requestAnimationFrame(f)};b.textContent="0"+suf;requestAnimationFrame(f)};
+if(!RM&&"IntersectionObserver" in window){
+ sec.classList.add("anim");
+ const items=[...sec.querySelectorAll(".intro,.levels>div,#atoms>button,.bar2,#tfd,#pairs,.sub-h,.bstats>div,.note,.mcol,#bckey,.finds>div")];
+ const grid=e=>e.parentElement.matches(".levels,#atoms,.bstats,.finds,.mcols");
+ items.forEach(e=>{e.classList.add("rv");e.style.setProperty("--d",(grid(e)?[...e.parentElement.children].indexOf(e)*110:0)+"ms")});
+ const io=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;const e=x.target;io.unobserve(e);e.classList.add("in");
+  e.querySelectorAll("b[data-n]").forEach(b=>setTimeout(()=>count(b),parseInt(e.style.getPropertyValue("--d"))||0));
+  setTimeout(()=>{e.classList.remove("rv","in");e.style.removeProperty("--d")},1500+(parseInt(e.style.getPropertyValue("--d"))||0))}),{rootMargin:"0px 0px -12% 0px",threshold:.15});
+ items.forEach(e=>io.observe(e));
+}
+}
+/* ---- gains: the ObjectIP-Bench charts again (local | global), then each backbone's EquiIPped mark glides out of its pretrained mark ----
+   Phase 1 reproduces the benchmark charts exactly (same scale, offsets, colours); phase 2 rescales the axis to fit the
+   new values; phase 3 moves the EquiIPped marks out, leaving an arrow from pretrained to EquiIPped. All numbers are computed from bench.json. */
+{
+const BK=[["dinov2","DINOv2","#0072B2","ours",0],["dinov3","DINOv3","#56B4E9","ours_v3",1],["vjepa","V-JEPA 2.1","#E69F00","ours_vj",2]];
+const PRI=[["3dce","3DCorrEnhance","#D55E00",3],["snd","Splat-and-Distill","#009E73",4]];
+const LB=["Bg","Clut","Occ","Pos","Pose","C1","C2","C3"],FX={Bg:"Background",Clut:"Clutter",Occ:"Occlusion",Pos:"Position",Pose:"Pose",C1:"C1: Position + Pose + Clutter",C2:"C2: C1 + camera viewpoint",C3:"C3: C1 + new background"};
+const NS="http://www.w3.org/2000/svg";
+let D=null,OOD=null;
+const cl=v=>Math.max(0,Math.min(1,v));
+const T2=1650,T3=2450;
+const charts=[...document.querySelectorAll("#gcols .gch")].map(sv=>{const met=sv.dataset.m,fig=sv.parentElement,tip=document.createElement("div");tip.className="btip";tip.setAttribute("aria-hidden","true");fig.appendChild(tip);
+ sv.innerHTML="<g></g><g></g><g></g><g></g><g></g>";const [gB,gA,gT,gM,gO]=sv.children;
+ const mk=(par,html,cls)=>{const g=document.createElementNS(NS,"g");g.setAttribute("class",cls);g.innerHTML=html;par.appendChild(g);return g};
+ const E=[];
+ PRI.forEach(([k,lab,col,j])=>LB.forEach((_,i)=>E.push({t:"pri",k,lab,col,j,i,x:0,y:0,o:0,el:mk(gM,`<circle r="13" fill="transparent"/><rect x="-5.5" y="-5.5" width="11" height="11" rx="1.5" fill="${col}" stroke="#fff" stroke-width="1.5" transform="rotate(45)"/>`,"pt pri")})));
+ BK.forEach(([k,lab,col,ok,j])=>LB.forEach((_,i)=>{
+  const tr=mk(gT,`<line stroke="${col}"/><path fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`,"trail");tr.setAttribute("stroke-opacity","0");tr.dataset.k=k;
+  const pre={t:"pre",k,lab,col,j,i,x:0,y:0,o:0,el:mk(gM,`<circle r="13" fill="transparent"/><circle class="c" r="6.5" style="--c:${col}"/>`,"pt pre")};
+  const our={t:"ours",k,lab,col,ok,j,i,x:0,y:0,o:0,tr,pre,el:mk(gO,`<circle r="13" fill="transparent"/><circle r="7.5" fill="var(--acc)" stroke="${col}" stroke-width="2.6"/>`,"pt ours")};
+  E.push(pre,our)}));
+ const byEl=new Map(E.map(e=>[e.el,e]));
+ let state="idle",raf=0;const val=e=>D[e.t==="ours"?e.ok:e.k][met][e.i];
+ /* the benchmark chart's own scale (pretrained + prior fine-tunes), optionally widened to include EquiIPped */
+ const scale=withOurs=>{const v=BK.map(b=>b[0]).concat(PRI.map(p=>p[0]),withOurs?BK.map(b=>b[3]):[]).flatMap(k=>D[k][met]),mn=Math.min(...v),mx=Math.max(...v);
+  return met==="ape"?{log:1,lo:Math.log10(mn/1.4),hi:Math.log10(mx*1.4)}:{log:0,lo:Math.floor((mn-4)/10)*10,hi:Math.ceil((mx+4)/10)*10}};
+ const mix=(a,b,p)=>({log:a.log,lo:a.lo+(b.lo-a.lo)*p,hi:a.hi+(b.hi-a.hi)*p});
+ const geo=sc=>{const W=sv.clientWidth,H=sv.clientHeight,L=W<420?40:50,R=6,T=26,ph=H-T-34;
+  return {W,H,L,R,T,ph,cw:(W-L-R)/8,sc,y:v=>T+ph*(1-((sc.log?Math.log10(v):v)-sc.lo)/(sc.hi-sc.lo))}};
+ const ticks=sc=>{if(sc.log){const lo=10**sc.lo,hi=10**sc.hi;return [0.2,0.3,0.5,1,2,3,5,10].filter(t=>t>=lo&&t<=hi)}const t=[];for(let v=Math.ceil(sc.lo/10-1e-9)*10;v<=sc.hi+1e-9;v+=10)t.push(v);return t};
+ let bgW=-1,lab=null;
+ const axes=g=>{const {W,H,L,R,T,ph,cw,y,sc}=g;
+  if(bgW!==W+"x"+H){bgW=W+"x"+H;gB.innerHTML=`<rect x="${L+5*cw}" y="${T}" width="${3*cw}" height="${ph}" rx="6" fill="#f3f1ee"/>`+LB.map((k,i)=>`<text class="t" x="${L+cw*(i+.5)}" y="${H-10}" text-anchor="middle">${k}</text>`).join("")+`<text x="${L+cw*2.5}" y="${T-10}" text-anchor="middle">single changes</text><text x="${L+cw*6.5}" y="${T-10}" text-anchor="middle">combined</text>`;
+   gA.innerHTML='<g></g>';ylab(gA,sc.log?"APE % (log), lower is better":"IoU-AUC %, higher is better",sc.log,T,ph)}
+  gA.firstChild.innerHTML=ticks(sc).map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" stroke="#e6e4ea"/><text x="${L-7}" y="${(y(t)+4).toFixed(1)}" text-anchor="end">${t}</text>`).join("")};
+ const X=(g,e)=>g.L+g.cw*(e.i+.5)+(e.j-2)*Math.min(g.cw*.16,11);
+ const put=(e,x,y,o)=>{e.x=x;e.y=y;e.o=o;e.el.setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)})`);e.el.style.opacity=o};
+ /* the trail ends in an arrowhead just short of the EquiIPped mark: the direction the backbone moved */
+ const trail=e=>{const t=e.tr,[ln,hd]=t.children,x1=e.pre.x,y1=e.pre.y,dx=e.x-x1,dy=e.y-y1,len=Math.hypot(dx,dy);
+  const ux=len?dx/len:0,uy=len?dy/len:0,end=Math.max(0,len-10),x2=x1+ux*end,y2=y1+uy*end;
+  ln.setAttribute("x1",x1.toFixed(1));ln.setAttribute("y1",y1.toFixed(1));ln.setAttribute("x2",x2.toFixed(1));ln.setAttribute("y2",y2.toFixed(1));
+  if(len>24){const a=5.5,bx=x2-ux*a,by=y2-uy*a;hd.setAttribute("d",`M${(bx-uy*a).toFixed(1)} ${(by+ux*a).toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}L${(bx+uy*a).toFixed(1)} ${(by-ux*a).toFixed(1)}`)}else hd.setAttribute("d","");
+  t.setAttribute("stroke-opacity",(e.o*.6).toFixed(3))};
+ /* one frame of the intro at time t (ms); returns true when finished. frame(1e9) = the final state */
+ const frame=t=>{const g=geo(mix(scale(false),scale(true),easeIO(cl((t-T2)/750))));axes(g);let fin=true;
+  E.forEach(e=>{if(e.t==="ours")return;const p=cl((t-e.i*70-e.j*45)/1400);if(p<1)fin=false;const y0=g.T+g.ph+10,y1=g.y(val(e));
+   put(e,X(g,e),y0+(y1-y0)*easeB(p),Math.min(1,p*2.2)*(e.t==="pri"?1-.62*cl((t-T3)/600):1))});
+  E.forEach(e=>{if(e.t!=="ours")return;const p=cl((t-T3-e.i*150-e.j*90)/900);if(p<1)fin=false;const ya=e.pre.y,yb=g.y(val(e));
+   put(e,e.pre.x,ya+(yb-ya)*easeIO(p),Math.min(1,p*4));trail(e);e.pre.el.classList.toggle("was",p>0)});
+  return fin};
+ const intro=force=>{cancelAnimationFrame(raf);tip.classList.remove("on");if(RM&&!force){state="done";frame(1e9);return}state="intro";const t0=performance.now();
+  const st=now=>{if(frame(now-t0)){state="done";return}raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)};
+ const start=()=>{const g=geo(scale(false));axes(g);E.forEach(e=>put(e,X(g,e),g.T+g.ph+10,0))};
+ new ResizeObserver(()=>{if(D&&state==="done")frame(1e9);else if(D&&state==="idle")start()}).observe(sv);
+ const nm=met==="ape"?"point error":"IoU-AUC";
+ sv.addEventListener("pointerover",ev=>{const gp=ev.target.closest(".pt");if(!gp||!D)return;const m=byEl.get(gp);if(!m||m.o<.05)return;hl(m.k);const w=FX[LB[m.i]];
+  if(m.t==="ours"){const a=D[m.k][met][m.i],b=val(m),c=(b-a)/a*100;tip.innerHTML=`<b>EquiIPped on ${m.lab}</b> · ${w}<br>${nm} ${a}% → ${b}% <span class="d">${c>=0?"+":"−"}${Math.abs(c).toFixed(0)}%</span>`}
+  else tip.innerHTML=`<b>${m.lab}</b>${m.t==="pri"?" (DINOv2 fine-tune)":", pretrained"} · ${w}<br>${nm} ${val(m)}%`;
+  tip.style.left=m.x+"px";tip.style.top=m.y+"px";tip.classList.add("on")});
+ sv.addEventListener("pointerleave",()=>{hl(null);tip.classList.remove("on")});
+ return {sv,E,gT,intro,start,frame,state:()=>state,done:()=>{state="done";frame(1e9)}}});
+/* hover: one backbone (pretrained + EquiIPped + trail) in both charts, or all EquiIPped marks from the key */
+const key=$("#gkey");
+key.innerHTML=BK.map(([k,lab,col])=>`<span data-k="${k}"><i style="background:${col}"></i>${lab}</span>`).join("")+`<span data-k="ours"><i class="ok"></i>EquiIPped (ring: its backbone)</span>`+PRI.map(([k,lab,col])=>`<span data-k="${k}"><i style="background:${col};border-radius:2px;transform:rotate(45deg)"></i>${lab} (DINOv2 fine-tune)</span>`).join("");
+const hl=k=>{charts.forEach(c=>{c.E.forEach(e=>e.el.classList.toggle("hl",k==="ours"?e.t==="ours":e.k===k));c.gT.querySelectorAll(".trail").forEach(t=>t.classList.toggle("hl",k==="ours"||t.dataset.k===k));c.sv.toggleAttribute("data-hl",!!k)});
+ key.toggleAttribute("data-hl",!!k);[...key.children].forEach(c=>c.classList.toggle("hl",c.dataset.k===k))};
+key.addEventListener("pointerover",e=>{const c=e.target.closest("[data-k]");if(c)hl(c.dataset.k)});
+key.addEventListener("pointerleave",()=>hl(null));
+const intro=force=>charts.forEach(c=>c.intro(force));
+$("#greplay").onclick=()=>{if(D)intro(true)};
+/* numbers, all computed from bench.json: mean over transformations, relative change */
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length,ALL=[0,1,2,3,4,5,6,7],CMB=[5,6,7];
+const chg=(S,k,ok,m,ix)=>(mean(ix.map(i=>S[ok][m][i]))/mean(ix.map(i=>S[k][m][i]))-1)*100;
+const sg=v=>(v>=0?"+":"−")+Math.round(Math.abs(v))+"%";
+const fill=()=>{
+ $("#gstats").innerHTML=BK.map(([k,lab,col,ok])=>{const a=chg(D,k,ok,"ape",ALL),b=chg(D,k,ok,"iou",ALL);
+  return `<div><span class="gb"><i style="background:${col}"></i>${lab} + EquiIPped</span><span class="nums"><span class="nm"><b class="${a<0?"dn":"up"}" data-v="${a}">${sg(a)}</b><em>point error</em></span><span class="nm"><b class="${b<0?"dn":"up"}" data-v="${b}">${sg(b)}</b><em>object localisation</em></span></span></div>`}).join("");
+ const ood=BK.map(([k,,,ok])=>-chg(OOD,k,ok,"ape",ALL)),cmb=BK.map(([k,,,ok])=>-chg(D,k,ok,"ape",CMB));
+ const rng=a=>{const lo=Math.round(Math.min(...a)),hi=Math.round(Math.max(...a));return lo===hi?`${lo}%`:`${lo} to ${hi}%`};
+ $("#gnote").textContent=`Relative change in the mean over all eight transformations, held-out objects. On 15,000 out-of-distribution pairs with new objects, textures and lighting, point error still falls by ${rng(ood)}.`;
+ /* the three findings of the benchmark section, revisited; each claim is checked against the data before it is shown */
+ const d=D,every=(f)=>ALL.every(f);
+ const both=every(i=>d.ours.ape[i]<d["3dce"].ape[i]&&d.ours.iou[i]>d.snd.iou[i]);
+ const over50=BK.filter(([,,,ok])=>every(i=>d[ok].iou[i]>50)).map(b=>b[1]);
+ const vjC=CMB.map(i=>d.ours_vj.iou[i]),vjP=CMB.map(i=>d.vjepa.iou[i]);
+ const F=[];
+ if(both)F.push(["Both at once","With DINOv2, EquiIPped has lower point error than 3DCorrEnhance and better object localisation than Splat-and-Distill on all eight transformations: the trade-off above is gone."]);
+ F.push([over50.length?"Above 50%":"Higher IoU-AUC",(over50.length?`${over50.join(" and ")} + EquiIPped localise the object with more than 50% IoU-AUC on every transformation. `:"")+`Under combined changes, V-JEPA 2.1 rises from about ${Math.round(mean(vjP))}% to ${Math.round(Math.min(...vjC))} to ${Math.round(Math.max(...vjC))}%.`]);
+ const sgl=BK.map(([k,,,ok])=>-chg(D,k,ok,"ape",[0,1,2,3,4])),more=cmb.every((c,n)=>c>sgl[n]);
+ F.push([(()=>{const lo=Math.round(Math.min(...cmb)),hi=Math.round(Math.max(...cmb));return lo===hi?`−${lo}%`:`−${lo}% to −${hi}%`})(),`Point error under the three combined changes, across the three backbones${more?`, a larger cut than under single changes (${rng(sgl)})`:""}.`]);
+ $("#gfinds").innerHTML=F.map(([b,p])=>`<div><b>${b}</b><p>${p}</p></div>`).join("")};
+const countS=b=>{const v=+b.dataset.v,t0=performance.now(),f=now=>{const p=Math.min(1,(now-t0)/1400),c=Math.round(Math.abs(v)*easeO(p));b.textContent=(v<0?"−":"+")+c+"%";if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+/* scroll reveal (same motion as the benchmark section); the chart intro starts when the chart is in view */
+const sec=$("#gains");let seen=false,hold=false;const go=()=>{if(D&&seen&&charts[0].state()==="idle"&&!hold)intro()};
+/* the benchmark section's button: a slow guided scroll down to this chart, which then plays from the benchmark's own picture */
+const glide=(to,dur)=>new Promise(res=>{const y0=scrollY,t0=performance.now(),html=document.documentElement,sb=html.style.scrollBehavior;let stop=false;
+ const halt=()=>{stop=true},EV=["wheel","touchstart","keydown","pointerdown"];EV.forEach(v=>addEventListener(v,halt,{passive:true}));html.style.scrollBehavior="auto";
+ const end=ok=>{EV.forEach(v=>removeEventListener(v,halt));html.style.scrollBehavior=sb;res(ok)};
+ const f=now=>{if(stop)return end(false);const p=Math.min(1,(now-t0)/dur);scrollTo(0,y0+(to-y0)*easeIO(p));p<1?requestAnimationFrame(f):end(true)};requestAnimationFrame(f)});
+$("#togains").onclick=e=>{e.currentTarget.blur();const nav=document.querySelector("nav").offsetHeight,fg=$("#gcols");
+ const to=Math.max(0,sec.querySelector(".intro").getBoundingClientRect().top+scrollY-nav-28);
+ if(RM){scrollTo(0,to);return}
+ hold=true;glide(to,Math.min(2600,Math.max(1300,Math.abs(to-scrollY)*.55))).then(ok=>{hold=false;seen=true;if(!D)return;
+  if(ok){fg.classList.add("arrive");setTimeout(()=>fg.classList.remove("arrive"),1800);intro()}else go()})};
+fetch("assets/bench.json").then(r=>r.json()).then(j=>{D=j.bench;OOD=j.ood;fill();
+ if(RM||!("IntersectionObserver" in window)){charts.forEach(c=>c.done());return}
+ charts.forEach(c=>c.start());
+ sec.classList.add("anim");
+ const items=[...sec.querySelectorAll(".intro,.bar2,.mcol,#gkey,#gstats>div,#gnote,#gfinds>div")];
+ const grid=e=>e.parentElement.matches("#gstats,#gfinds,#gcols");
+ items.forEach(e=>{e.classList.add("rv");e.style.setProperty("--d",(grid(e)?[...e.parentElement.children].indexOf(e)*120:0)+"ms")});
+ const io=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;const e=x.target;io.unobserve(e);e.classList.add("in");const dl=parseInt(e.style.getPropertyValue("--d"))||0;
+  e.querySelectorAll("b[data-v]").forEach(b=>{b.textContent=(+b.dataset.v<0?"−":"+")+"0%";setTimeout(()=>countS(b),dl)});
+  setTimeout(()=>{e.classList.remove("rv","in");e.style.removeProperty("--d")},1500+dl)}),{rootMargin:"0px 0px -12% 0px",threshold:.15});
+ items.forEach(e=>io.observe(e));
+ onView($("#gcols"),()=>{seen=true;if(!hold)intro()})}).catch(()=>{$("#gnote").textContent="Chart data could not be loaded."});
+}
+
+/* ---- animated dumbbells, shared by the downstream numbers and ORIDa ----
+   each row: the EquiIPped dot starts on the pretrained dot and slides to its value; the link grows behind it and the
+   value counts; the change and the confidence bar appear when it lands. mode: "pre" | "play" | "final" */
+const drow=(n,x,a,b,dec,chg,neg,extra,ci,ta,tb)=>`<div class="row"><div class="n">${n}</div><div class="track">${ci||""}<div class="lnk${neg?" neg":""}"></div>${extra||""}<div class="dot" style="left:${x(a)}%" title="${ta}"></div><div class="dot o" data-a="${x(a)}" data-b="${x(b)}" style="left:${x(a)}%" title="${tb}"></div></div><div class="val"><b data-a="${a}" data-b="${b}" data-dec="${dec}">${a.toFixed(dec)}</b><i class="wait${neg?" neg":""}">${chg}</i></div></div>`;
+const dumb=(root,mode,force)=>{const tok=root._tok=(root._tok||0)+1,anim=mode==="play"&&(!RM||force);
+ [...root.querySelectorAll(".row")].forEach((r,n)=>{const o=r.querySelector(".dot.o"),l=r.querySelector(".lnk"),v=r.querySelector(".val b"),c=r.querySelector(".val i"),ci=r.querySelectorAll(".ci:not(.p)");
+  const a=+o.dataset.a,b=+o.dataset.b,va=+v.dataset.a,vb=+v.dataset.b,dec=+v.dataset.dec;
+  const tw=r.querySelector(".track").clientWidth||300;l.classList.toggle("lf",b<a);
+  const at=(x,w,val,done)=>{o.style.left=x+"%";l.style.left=Math.min(a,x)+"%";l.style.width=Math.abs(x-a)+"%";l.classList.toggle("ar",Math.abs(x-a)*tw/100>26);v.textContent=val.toFixed(dec);c.classList.toggle("wait",!done);ci.forEach(e=>e.classList.toggle("on",done))};
+  r.style.setProperty("--rd",n*110+"ms");
+  if(mode==="pre"){r.classList.add("wait");at(a,0,va,false);return}
+  if(!anim){r.classList.add("nt");r.classList.remove("wait");at(b,0,vb,true);r.offsetWidth;r.classList.remove("nt");return}
+  r.classList.add("nt","wait");at(a,0,va,false);r.offsetWidth;r.classList.remove("nt","wait");
+  const t0=performance.now()+700+n*110,dur=1100;
+  const f=now=>{if(root._tok!==tok)return;const p=Math.max(0,Math.min(1,(now-t0)/dur)),q=easeIO(p);at(a+(b-a)*q,0,va+(vb-va)*q,p>=1);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})};
+/* reveal helper for the later sections: same motion as above; onIn(el) runs when an element first comes into view */
+const reveal=(sec,sel,grid,onIn)=>{if(RM||!("IntersectionObserver" in window)){sec.querySelectorAll(sel).forEach(e=>onIn&&onIn(e));return}
+ sec.classList.add("anim");const items=[...sec.querySelectorAll(sel)];
+ items.forEach(e=>{e.classList.add("rv");e.style.setProperty("--d",(grid&&e.parentElement.matches(grid)?[...e.parentElement.children].indexOf(e)*110:0)+"ms")});
+ const io=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;const e=x.target;io.unobserve(e);e.classList.add("in");const dl=parseInt(e.style.getPropertyValue("--d"))||0;
+  if(onIn)setTimeout(()=>onIn(e),dl+150);setTimeout(()=>{e.classList.remove("rv","in");e.style.removeProperty("--d")},1500+dl)}),{rootMargin:"0px 0px -12% 0px",threshold:.15});
+ items.forEach(e=>io.observe(e))};
+
+/* ---- downstream visuals: two selected examples per task (assets/ds, video/build_downstream_assets.py); a wipe goes from the baseline to EquiIPped ---- */
+{
+const FAM=[["DINOv2","dinov2"],["DINOv3","dinov3"],["V-JEPA 2.1","vjepa21"]];
+const BN={base:"Pretrained","3dce":"3DCorrEnhance",snd:"Splat-and-Distill"};
+const TASK={corr:{n:"Correspondence",ds:"scannet",f:"scannet",k:1,u:"of query matches correct",ar:"1500/366",heads:["View 1","Reference view (queries)","View 2"],
+  what:"ScanNet view triplets",d:()=>"ScanNet: thirty query points in the middle view are matched into two other views of the same room. <b>Green</b> lands within 10 px of the true point, <b>red</b> misses."},
+ track:{n:"Point tracking",ds:"tracking",f:"track",k:100,u:"of frames tracked within 8 px",ar:"1622/300",heads:["Query frame","Mid-clip","End"],
+  what:"TAP-Vid DAVIS clips",d:()=>`TAP-Vid DAVIS: points on ${["a twirling dancer","a walking camel"][ex]} at the query frame, mid-clip and the end. <b>Red lines</b> join wrong predictions to the true position.`},
+ pods:{n:"Personalised segmentation",ds:"pods",f:"pods",k:1,u:"mask IoU",ar:"4/3",
+  what:"PODS reference–test pairs",d:()=>"PODS: find one specific object in a new photo from a single reference shot (left, outlined in yellow). Right, the similarity map on the test photo: predicted mask in <b>green</b>, ground truth in <b>white</b>."}};
+let dt="corr",db="dinov2",vs="base",ex=0,DS=null,seen=false,tok=0;
+const stage=$("#dstage"),score=$("#dscore");
+const fam=()=>FAM.find(f=>f[1]===db)[0];
+const bname=()=>vs==="base"?`Pretrained ${fam()}`:BN[vs];
+const src=k=>`assets/ds/${TASK[dt].f}_${ex}_${db}_${k}.webp`;
+const val=k=>DS[TASK[dt].ds].items[ex].score[`${db}_${k}`]*TASK[dt].k;
+const fmt=v=>dt==="pods"?v.toFixed(2):Math.round(v)+"%";
+const delta=(a,b)=>dt==="pods"?`${b>=a?"+":"−"}${Math.abs(b-a).toFixed(2)}`:`${b>=a?"+":"−"}${Math.abs(Math.round(b)-Math.round(a))} pts`;
+let W=null;
+const setCut=c=>{if(!W)return;W.style.setProperty("--cut",c+"%");W.setAttribute("aria-valuenow",Math.round(100-c));W.querySelector(".tag.l").style.opacity=c>16?1:0;W.querySelector(".tag.r").style.opacity=c<84?1:0};
+const landed=()=>{if(!DS||!W)return;const b=val("ours");score.querySelector(".s1 b").textContent=fmt(b);score.querySelector(".dl").classList.add("on")};
+const play=force=>{if(!DS||!W)return;const my=++tok,a=val(vs),b=val("ours"),s1=score.querySelector(".s1 b"),dl=score.querySelector(".dl");
+ if((RM&&!force)||!seen){setCut(RM||seen?0:100);if(RM)landed();return}
+ setCut(100);s1.textContent=fmt(a);dl.classList.remove("on");const t0=performance.now()+500,dur=1600;
+ const f=now=>{if(my!==tok)return;const p=Math.max(0,Math.min(1,(now-t0)/dur)),q=easeIO(p);setCut(100*(1-q));s1.textContent=fmt(a+(b-a)*q);if(p<1)requestAnimationFrame(f);else landed()};requestAnimationFrame(f)};
+const build=()=>{const T=TASK[dt],L=bname();
+ const w=`<div class="wipe" tabindex="0" role="slider" aria-label="Drag to compare ${L} (left) with EquiIPped (right)" aria-valuemin="0" aria-valuemax="100" style="aspect-ratio:${T.ar}"><img class="a" src="${src(vs)}" alt="${L}" decoding="async"><img class="b" src="${src("ours")}" alt="EquiIPped" decoding="async"><div class="bar"></div><div class="knob"></div><span class="tag l">${L}</span><span class="tag r">EquiIPped</span></div>`;
+ stage.innerHTML=dt==="pods"?`<div class="dpods"><figure><div class="ref"><img src="assets/ds/pods_${ex}_ref.webp" alt="Reference photo of the object"></div><figcaption>Reference<small>one photo of the object</small></figcaption></figure><figure>${w}<figcaption>Test photo<small>drag to compare</small></figcaption></figure></div>`
+  :`<div class="dhead">${T.heads.map(h=>`<span>${h}</span>`).join("")}</div>${w}`;
+ W=stage.querySelector(".wipe");
+ const a=val(vs),b=val("ours");
+ score.innerHTML=`<span class="s s0"><em>${L}</em><b>${fmt(a)}</b></span><span class="arr">→</span><span class="s s1"><em>EquiIPped</em><b>${fmt(a)}</b></span><span class="u">${T.u}</span><span class="dl">${delta(a,b)}</span>`;
+ $("#dsdesc").innerHTML=T.d();
+ $("#dvs").hidden=$("#dvsl").hidden=db!=="dinov2";
+ [...$("#dx").querySelectorAll("button")].forEach((b,i)=>b.textContent=DS[T.ds].items[i].name);dxGo();
+ return Promise.all([...stage.querySelectorAll("img")].map(i=>i.decode().catch(()=>{})))};
+let busy=0;
+const show=()=>{if(!DS)return;const my=++busy;tok++;
+ if(RM||!stage.innerHTML){build().then(()=>{if(my===busy)play()});return}
+ stage.classList.add("out");setTimeout(()=>{if(my!==busy)return;build().then(()=>{if(my!==busy)return;stage.classList.remove("out");play()})},220)};
+/* drag or arrow keys: the reader takes over the wipe */
+const fromEv=e=>{const w=e.target.closest(".wipe");if(!w)return;tok++;landed();const r=w.getBoundingClientRect();setCut(Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)))};
+stage.addEventListener("pointerdown",e=>{const w=e.target.closest(".wipe");if(!w)return;fromEv(e);w.setPointerCapture(e.pointerId)});
+stage.addEventListener("pointermove",e=>{if(e.buttons)fromEv(e)});
+stage.addEventListener("keydown",e=>{if(!W||!["ArrowLeft","ArrowRight"].includes(e.key))return;e.preventDefault();tok++;landed();const c=parseFloat(W.style.getPropertyValue("--cut"))||0;setCut(Math.max(0,Math.min(100,c+(e.key==="ArrowLeft"?-5:5))))});
+const syncT=(el,k)=>[...el.querySelectorAll("button")].forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));
+tabs($("#dt"),Object.entries(TASK).map(([k,t])=>[t.n,k]),dt,k=>{if(k===dt)return;dt=k;show()});pill($("#dt"));
+tabs($("#db"),FAM.map(([n,k])=>[n,k]),db,k=>{if(k===db)return;db=k;if(db!=="dinov2"&&vs!=="base"){vs="base";syncT($("#dvs"),vs)}show()});pill($("#db"));
+tabs($("#dvs"),Object.entries(BN).map(([k,n])=>[n,k]),vs,k=>{if(k===vs)return;vs=k;show()});pill($("#dvs"));
+tabs($("#dx"),[0,1].map(i=>[`Example ${i+1}`,String(i)]),String(ex),k=>{if(+k===ex)return;ex=+k;show()});const dxGo=pill($("#dx"));
+$("#dreplay").onclick=()=>{seen=true;play(true)};
+fetch("assets/ds/ds.json").then(r=>r.json()).then(j=>{DS=j;show()}).catch(()=>{$("#dsdesc").textContent="Example data could not be loaded."});
+
+/* ---- downstream numbers (paper Table 2) ---- */
+const M=[["PODS","Detection mAP",0],["PODS","Segmentation mAP",2],["ScanNet","Recall @5 px",4],["ScanNet","Recall @10 px",5],["TAP","Average Jaccard",6],["TAP","δavg",8]];
+const R={dinov2:{p:[10.76,10.80,12.63,14.25,17.82,27.03,42.53,84.37,59.03],o:[14.87,14.20,17.37,18.91,49.80,57.45,48.90,84.57,66.17],c:[0.77,0.61,4.79,4.60,33.10,41.55,47.10,84.25,64.11],s:[11.46,12.20,10.46,11.64,33.59,46.24,39.94,79.71,58.30]},
+dinov3:{p:[10.97,11.59,11.66,12.67,36.43,48.40,40.08,79.91,58.47],o:[12.22,11.77,14.99,16.47,53.24,61.61,46.76,83.18,64.62]},
+vjepa:{p:[1.09,0.73,3.33,3.06,30.85,41.48,38.49,77.53,57.85],o:[8.37,5.78,11.23,9.66,58.27,65.15,47.89,84.61,64.89]}};
+const GN={PODS:"Personalised detection and segmentation · PODS",ScanNet:"Correspondence · ScanNet-1500",TAP:"Point tracking · TAP-Vid DAVIS"};
+let rb="dinov2",bSeen=false;const board=$("#board");
+const drawBoard=()=>{const d=R[rb];let g="";
+ board.innerHTML=M.map(([grp,n,i])=>{const vv=[d.p[i],d.o[i]].concat(d.c?[d.c[i],d.s[i]]:[]),hi=Math.max(...vv)*1.08,x=v=>+(v/hi*100).toFixed(2),df=d.o[i]-d.p[i];
+  const h=grp!==g?(g=grp,`<div class="grp">${GN[grp]}</div>`):"";
+  const xb=d.c?`<div class="dot b" style="left:${x(d.c[i])}%" title="3DCorrEnhance ${d.c[i]}"></div><div class="dot b c" style="left:${x(d.s[i])}%" title="Splat-and-Distill ${d.s[i]}"></div>`:"";
+  return h+drow(n,x,d.p[i],d.o[i],1,`${df>=0?"+":"−"}${Math.abs(df).toFixed(1)}`,df<0,xb,"",`Pretrained ${d.p[i]}`,`EquiIPped ${d.o[i]}`)}).join("");
+ $("#bkey").innerHTML=`<span><i style="background:var(--base)"></i>Pretrained</span><span><i style="background:var(--acc)"></i>EquiIPped (ours)</span>`+(d.c?`<span><i style="background:#fff;border:2px solid #6b6872;border-radius:2px"></i>3DCorrEnhance</span><span><i style="background:#fff;border:2px solid #6b6872"></i>Splat-and-Distill</span>`:"")+`<span class="better">Higher is better →</span>`;
+ dumb(board,bSeen?"play":RM?"final":"pre")};
+tabs($("#rb"),[["DINOv2","dinov2"],["DINOv3","dinov3"],["V-JEPA 2.1","vjepa"]],rb,k=>{if(k===rb)return;rb=k;drawBoard()});pill($("#rb"));drawBoard();
+reveal($("#results"),".intro,.bar2,.dsctl,#dsdesc,#dstage,#dsbar,#numh,#rb,#board,#bkey",null,e=>{
+ if(e.id==="dstage"){seen=true;play()}});
+if(!RM)onView(board,()=>{bSeen=true;dumb(board,"play")});
+if(RM||!("IntersectionObserver" in window)){seen=bSeen=true;dumb(board,"final")}
+}
+
+/* ---- real world: ORIDa, pretrained -> EquiIPped per backbone (APE, IoU-AUC; value, 95% CI low, high) ---- */
+{
+const OR={"all":[823,{"dinov2":[[3.2,3.01,3.4],[38.4,37.9,38.8]],"3dce":[[1.87,1.68,2.08],[29.9,29.5,30.3]],"snd":[[2.75,2.55,2.94],[42.9,42.3,43.5]],"ours":[[1.69,1.52,1.88],[46.1,45.4,46.7]],"dinov3":[[2.26,2.09,2.46],[50.4,49.7,50.9]],"ours_v3":[[1.91,1.73,2.12],[46.6,45.8,47.2]],"vjepa":[[2.66,2.48,2.87],[28.7,28.2,29.2]],"ours_vj":[[1.98,1.78,2.2],[42.4,41.6,43.1]]}],"scene":[381,{"dinov2":[[4.61,4.29,4.95],[38.8,38.1,39.4]],"3dce":[[3.18,2.82,3.62],[29.0,28.3,29.8]],"snd":[[4.36,4.03,4.72],[44.0,43.2,44.8]],"ours":[[2.91,2.58,3.31],[46.3,45.4,47.2]],"dinov3":[[3.56,3.24,3.95],[50.9,50.1,51.8]],"ours_v3":[[3.22,2.88,3.65],[47.6,46.6,48.5]],"vjepa":[[4.2,3.87,4.58],[27.2,26.3,28.0]],"ours_vj":[[3.52,3.13,4.0],[40.0,38.8,41.1]]}],"moved":[442,{"dinov2":[[2.17,2.03,2.34],[38.1,37.5,38.7]],"3dce":[[0.91,0.85,0.99],[30.6,30.1,31.2]],"snd":[[1.57,1.46,1.67],[41.9,41.1,42.7]],"ours":[[0.8,0.73,0.88],[45.8,44.9,46.8]],"dinov3":[[1.31,1.24,1.39],[49.9,49.1,50.7]],"ours_v3":[[0.95,0.86,1.07],[45.7,44.7,46.7]],"vjepa":[[1.54,1.44,1.64],[30.1,29.5,30.7]],"ours_vj":[[0.86,0.77,0.96],[44.4,43.4,45.4]]}]};
+const OB=[["DINOv2","dinov2","ours"],["DINOv3","dinov3","ours_v3"],["V-JEPA 2.1","vjepa","ours_vj"]];
+const SPL=[["All pairs","all"],["Object moved, same scene","moved"],["Different scene","scene"]];
+let sp="all",oSeen=false;const wrap=$("#orw");
+const rel=(a,b)=>(b-a)/a*100,pc=v=>`${v>=0?"+":"−"}${Math.abs(Math.round(v))}%`;
+const draw=mode=>{const [n,d]=OR[sp];
+ wrap.innerHTML=[["Point error · APE %","← lower is better",0,2],["Object localisation · IoU-AUC %","higher is better →",1,1]].map(([h,s,m,dec])=>{
+  const all=Object.values(d).flatMap(r=>[r[m][1],r[m][2]]),lo=m?Math.floor((Math.min(...all)-3)/10)*10:0,hi=m?Math.ceil((Math.max(...all)+3)/10)*10:Math.max(...all)*1.08;
+  const x=v=>+((v-lo)/(hi-lo)*100).toFixed(2),ci=(r,c)=>`<div class="ci${c}" style="left:${x(r[1])}%;width:${(x(r[2])-x(r[1])).toFixed(2)}%"></div>`;
+  return `<div><h4>${h}<small>${s}</small></h4>`+OB.map(([lab,k,o])=>{const a=d[k][m][0],b=d[o][m][0],neg=m?b<a:b>a;
+   const ex=k==="dinov2"?`<div class="dot b" style="left:${x(d["3dce"][m][0])}%" title="3DCorrEnhance ${d["3dce"][m][0]}"></div><div class="dot b c" style="left:${x(d.snd[m][0])}%" title="Splat-and-Distill ${d.snd[m][0]}"></div>`:"";
+   return drow(lab,x,a,b,dec,pc(rel(a,b)),neg,ex,ci(d[k][m]," p")+ci(d[o][m],""),`Pretrained ${lab}: ${a} [${d[k][m][1]}–${d[k][m][2]}]`,`EquiIPped: ${b} [${d[o][m][1]}–${d[o][m][2]}]`)}).join("")+`</div>`}).join("");
+ $("#orkey").innerHTML=`<span><i style="background:#8f8b97"></i>Pretrained</span><span><i style="background:var(--acc)"></i>EquiIPped (ours)</span><span><i style="background:var(--night);border:2px solid #8f8b97;border-radius:2px"></i>3DCorrEnhance</span><span><i style="background:var(--night);border:2px solid #8f8b97"></i>Splat-and-Distill</span><span>Bars: 95% intervals</span>`;
+ /* the note states what the numbers show, including where EquiIPped is worse */
+ const up=[],down=[];OB.forEach(([lab,k,o])=>{const a=d[k][1][0],b=d[o][1][0];(b>=a?up:down).push([lab,a,b])});
+ const apeAll=OB.every(([,k,o])=>d[o][0][0]<d[k][0][0]),apes=OB.map(([,k,o])=>Math.round(-rel(d[k][0][0],d[o][0][0])));
+ $("#ornote").innerHTML=(apeAll?`Point error falls for every backbone (by ${Math.min(...apes)}–${Math.max(...apes)}%). `:"")+
+  (up.length?`Object localisation rises for ${up.map(([l,a,b])=>`${l} (${pc(rel(a,b))})`).join(" and ")}`:"")+
+  (down.length?`${up.length?", but ":"Object localisation "}<b>falls for ${down.map(([l,a,b])=>`${l} (${a} → ${b})`).join(" and ")}</b>: pretrained ${down.map(x=>x[0]).join(" and ")} is already the strongest localiser on these photos, and post-training does not keep that edge.`:".");
+ dumb(wrap,mode)};
+tabs($("#ors"),SPL,sp,k=>{if(k===sp)return;sp=k;draw(oSeen?"play":RM?"final":"pre")});
+draw(RM?"final":"pre");
+
+/* ORIDa examples (assets/orida, video/build_orida_assets.py): the source, then the other photo twice -- where the
+   object's points land, and the object map -- each a wipe from pretrained to EquiIPped; one wipe line drives both */
+const OF=[["DINOv2","dinov2"],["DINOv3","dinov3"],["V-JEPA 2.1","vjepa21"]];
+const OX=[["Clock","0"],["Toy plane","1"]];
+let of="dinov2",ox="0",vSeen=false,vtok=0;const box=$("#ovis");
+const fname=()=>OF.find(f=>f[1]===of)[0];
+const owipe=(kind,lab)=>`<div class="wipe" tabindex="0" role="slider" aria-label="${lab}: drag to compare pretrained ${fname()} (left) with EquiIPped (right)" aria-valuemin="0" aria-valuemax="100" style="aspect-ratio:1"><img class="a" src="assets/orida/${ox}_${of}_base_${kind}.webp" alt="Pretrained ${fname()}: ${lab}"><img class="b" src="assets/orida/${ox}_${of}_ours_${kind}.webp" alt="EquiIPped: ${lab}"><div class="bar"></div><div class="knob"></div><span class="tag l">Pretrained</span><span class="tag r">Ours</span></div>`;
+const oCut=c=>box.querySelectorAll(".wipe").forEach(w=>{w.style.setProperty("--cut",c+"%");w.setAttribute("aria-valuenow",Math.round(100-c));w.querySelector(".tag.l").style.opacity=c>16?1:0;w.querySelector(".tag.r").style.opacity=c<84?1:0});
+/* sweep: all pretrained -> all EquiIPped (objects sit anywhere in the frame, so a fixed middle split could hide one side) */
+const oPlay=()=>{const my=++vtok;if(RM||!vSeen){oCut(RM||vSeen?0:100);return}oCut(100);const t0=performance.now()+400;
+ const f=now=>{if(my!==vtok)return;const t=now-t0;oCut(100*(1-easeIO(Math.min(1,Math.max(0,t/1800)))));if(t<1800)requestAnimationFrame(f)};requestAnimationFrame(f)};
+const oBuild=()=>{box.innerHTML=`<figure><div class="ph"><img src="assets/orida/${ox}_src.webp" alt="Source photo, object coloured left to right"></div><figcaption class="cap">Source photo<small>object coloured left to right</small></figcaption></figure>`+
+ `<figure>${owipe("corr","where the points land")}<figcaption class="cap">Other photo: points<small>each pixel takes its match's colour</small></figcaption></figure>`+
+ `<figure>${owipe("obj","object map")}<figcaption class="cap">Other photo: whole object<small>similarity to the source object</small></figcaption></figure>`;
+ return Promise.all([...box.querySelectorAll("img")].map(i=>i.decode().catch(()=>{})))};
+const oShow=()=>{vtok++;box.style.opacity=RM?1:.25;setTimeout(()=>oBuild().then(()=>{box.style.opacity=1;oPlay()}),RM?0:200)};
+box.style.transition="opacity .25s";
+const oFrom=e=>{const w=e.target.closest(".wipe");if(!w)return;vtok++;const r=w.getBoundingClientRect();oCut(Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)))};
+box.addEventListener("pointerdown",e=>{const w=e.target.closest(".wipe");if(!w)return;oFrom(e);w.setPointerCapture(e.pointerId)});
+box.addEventListener("pointermove",e=>{if(e.buttons)oFrom(e)});
+box.addEventListener("keydown",e=>{const w=e.target.closest(".wipe");if(!w||!["ArrowLeft","ArrowRight"].includes(e.key))return;e.preventDefault();vtok++;const c=parseFloat(w.style.getPropertyValue("--cut"))||0;oCut(Math.max(0,Math.min(100,c+(e.key==="ArrowLeft"?-5:5))))});
+tabs($("#obb"),OF,of,k=>{if(k===of)return;of=k;oShow()});
+tabs($("#oex"),OX,ox,k=>{if(k===ox)return;ox=k;oShow()});
+oBuild().then(oPlay);
+$("#osel").innerHTML=`<b>Selected examples</b>, picked by hand for a clear picture from the ORIDa evaluation pairs where EquiIPped improves both point error and object localisation for DINOv2 and V-JEPA 2.1 (about two thirds of them). The averages over all pairs follow.`;
+
+reveal($("#real"),".intro,.rsub,.ctrl,#strip,#ovis,#osel,#ors,#orw,#orkey,#ornote",null,e=>{if(e.id==="strip")realSweep();if(e.id==="ovis"){vSeen=true;oPlay()}});
+if(!RM)onView(wrap,()=>{oSeen=true;dumb(wrap,"play")});
+if(RM||!("IntersectionObserver" in window)){oSeen=vSeen=true;dumb(wrap,"final");oPlay()}
+}
+
+
+/* live reload while developing on localhost: reloads when index.html changes */
+if(["localhost","127.0.0.1"].includes(location.hostname)){let last=null;setInterval(async()=>{try{const r=await fetch(location.pathname,{method:"HEAD",cache:"no-store"});const m=r.headers.get("Last-Modified");if(last&&m&&m!==last)location.reload();last=m}catch(e){}},1000)}
+}
+</script>
+</body>
+</html>
