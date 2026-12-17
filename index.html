@@ -195,9 +195,9 @@ nav a:hover{background:#26232d;color:#fff}
 @keyframes pin{from{opacity:0;transform:translateY(16px) scale(.985)}}
 @keyframes fin{from{opacity:0}}
 .pairs.swap .pair{animation:pin .7s cubic-bezier(.2,.7,.2,1) both}
-.pairs.swap .pair img:last-child{animation:fin .7s ease .18s both}
+.pairs.swap .pair figure:last-child{animation:fin .7s ease .18s both}
 .pairs.swap .pair:nth-child(2){animation-delay:.08s}.pairs.swap .pair:nth-child(3){animation-delay:.16s}
-.pairs.swap .pair:nth-child(2) img:last-child{animation-delay:.26s}.pairs.swap .pair:nth-child(3) img:last-child{animation-delay:.34s}
+.pairs.swap .pair:nth-child(2) figure:last-child{animation-delay:.26s}.pairs.swap .pair:nth-child(3) figure:last-child{animation-delay:.34s}
 @keyframes axin{from{opacity:0}}
 #bcols .axin{animation:axin .7s ease}
 #bcols .pt{cursor:default}
@@ -208,7 +208,7 @@ nav a:hover{background:#26232d;color:#fff}
 .btip{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:#fff;padding:7px 11px;border-radius:9px;font:500 13px/1.35 Inter,sans-serif;white-space:nowrap;opacity:0;transform:translate(-50%,calc(-100% - 14px));transition:opacity .2s,left .25s cubic-bezier(.2,.7,.2,1),top .25s cubic-bezier(.2,.7,.2,1);z-index:3}
 .btip b{font-weight:700}
 .btip.on{opacity:1}
-.rm .atoms button,.rm .tabs.pl .pill,.rm #pairs,.rm #tfd,.rm .btip{transition:none}.rm .pairs.swap .pair,.rm .pairs.swap .pair img{animation:none}
+.rm .atoms button,.rm .tabs.pl .pill,.rm #pairs,.rm #tfd,.rm .btip{transition:none}.rm .pairs.swap .pair,.rm .pairs.swap .pair figure{animation:none}
 /* gains: the benchmark chart, after EquiIPped */
 #gains.anim .rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1) var(--d,0ms),transform 1s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
 #gains.anim .rv.in{opacity:1;transform:none}
@@ -354,7 +354,7 @@ nav a:hover{background:#26232d;color:#fff}
 .pairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
 .pair img{border-radius:12px;aspect-ratio:1;object-fit:cover;width:100%}
-.pair span{font-size:13px;color:var(--mute)}
+.pair figure{position:relative;margin:0}.pair .pl{position:absolute;left:7px;top:7px;background:rgba(15,14,19,.72);color:#fff;font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:999px;pointer-events:none}
 .desc{font-size:16px;color:var(--mute);margin:2px 0 18px}
 .desc b{color:var(--ink)}
 /* method */
@@ -367,7 +367,8 @@ nav a:hover{background:#26232d;color:#fff}
 .mnotes .meq sub{font-size:.7em}
 /* dataset curation: how one ObjectIP-Bench pair is made */
 .cur{margin:clamp(28px,3.4vw,44px) 0 0;background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(14px,2vw,26px) clamp(14px,2vw,26px) clamp(10px,1.4vw,16px)}
-.cu-st{position:relative;display:grid;grid-template-columns:minmax(0,.8fr) 26px minmax(0,1fr) 58px minmax(0,1fr);grid-template-areas:"a r s x t";align-items:center;gap:0 clamp(8px,1.3vw,18px)}
+.cu-h{font:700 17px Montserrat,sans-serif;margin:0 0 14px;color:var(--ink)}
+.cu-st{position:relative;display:grid;grid-template-columns:minmax(0,.8fr) 26px minmax(0,1fr) 58px minmax(0,1fr);grid-template-areas:"a r s x t" ". . g g g";align-items:center;gap:16px clamp(8px,1.3vw,18px)}
 .cu-a{grid-area:a;display:grid;gap:12px;justify-items:center}.cu-r{grid-area:r}#cus{grid-area:s}.cu-x{grid-area:x}#cut{grid-area:t}
 .cu-obj{width:74%;aspect-ratio:1;display:grid;place-items:center;background:#f4f2ef;border-radius:16px}
 .cu-obj img{width:80%;height:80%;object-fit:contain}
@@ -383,16 +384,21 @@ nav a:hover{background:#26232d;color:#fff}
 .cu-im{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#eee}
 .cu-im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cu-im .ly{opacity:0;transition:opacity .6s}
-.cur.dp .cu-im .dp,.cur.mk .cu-im .mk{opacity:1}
+.cur.dp .cu-im .dp,.cur.mk .cu-im .mk,.cur.kp .cu-im .kp{opacity:1}
+.cu-im .kp svg,.cu-tile .mi svg{position:absolute;inset:0;width:100%;height:100%}
+.cu-im .kp circle{opacity:0;transition:opacity .3s var(--d,0ms)}.cur.kp .cu-im .kp circle{opacity:1}
+.cu-tray{grid-area:g;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,22px);opacity:0;transition:opacity .4s}.cur.s2 .cu-tray{opacity:.6}.cur.gt .cu-tray{opacity:1}
+.cu-tile{display:grid;gap:6px;justify-items:center;font:600 12.5px Inter,sans-serif;color:var(--mute)}
+.cu-tile .mm{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;padding:5px;border:1.5px dashed #d6d3da;border-radius:11px;transition:border-color .4s}
+.cu-tile.on .mm{border:1.5px solid var(--line)}.cu-tile.on span{color:var(--ink)}
+.cu-tile .mi{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;opacity:0;transform-origin:0 0;background:#eee}
+.cu-tile .mi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cu-tile.on .mi{opacity:1}
 .cu-im .ctag,.cu-im .cgt{position:absolute;left:8px;background:rgba(15,14,19,.74);color:#fff;font:600 12.5px Inter,sans-serif;padding:3px 9px;border-radius:999px;white-space:nowrap}
-.cu-im .ctag{top:8px}.cu-im .cgt{bottom:8px;opacity:0;transition:opacity .3s}.cur.gt .cu-im .cgt{opacity:1}
+.cu-im .ctag{top:8px}.cu-im .cgt{bottom:8px;opacity:0;transition:opacity .3s}.cu-im .cgt.on{opacity:1}
 .cu-x{display:grid;gap:4px}
 .cu-x span{font:600 11.5px Montserrat,sans-serif;text-align:center;padding:3px 0;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:#fff;transition:background .15s,color .15s,border-color .15s}
 .cu-x span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.cu-corr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;opacity:0;transition:opacity .3s}
-.cur.cr .cu-corr{opacity:1}
-.cu-corr line{transition:stroke-dashoffset .9s cubic-bezier(.3,.7,.2,1) var(--d,0ms)}
-.cu-corr circle{opacity:0;transition:opacity .3s var(--d,0ms)}.cur.cr .cu-corr circle{opacity:1}
 .cu-cap,.mv-cap{display:flex;align-items:center;gap:12px;margin-top:14px;min-height:34px}
 .cu-cap .n,.mv-cap .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 12.5px Montserrat,sans-serif}
 .cu-cap .tx,.mv-cap .tx{flex:1;font-size:15px;color:var(--ink);transition:opacity .18s}
@@ -406,9 +412,9 @@ nav a:hover{background:#26232d;color:#fff}
 .cur #cus,.cur #cut{opacity:0;transform:scale(.93)}
 .cur.s2 #cus,.cur.s4 #cut{opacity:1;transform:none}
 .cur .cu-r{opacity:0}.cur.s2 .cu-r{opacity:1}
-.cur .cu-x{opacity:0}.cur.s3 .cu-x{opacity:1}.cur.gt .cu-x{opacity:.22}
+.cur .cu-x{opacity:0}.cur.s3 .cu-x{opacity:1}
 .cur.nt *,.mv.nt *{transition:none!important}
-@media(max-width:700px){.cu-st{grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);grid-template-areas:"a a a" "s x t";gap:14px 8px}.cu-r{display:none}
+@media(max-width:700px){.cu-st{grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);grid-template-areas:"a a a" "s x t" "g g g";gap:14px 8px}.cu-r{display:none}
  .cu-a{grid-template-columns:30% minmax(0,1fr);align-items:center;width:100%}.cu-a small{grid-column:1/-1}.cu-obj{width:100%}
  .cu-x span{font-size:10.5px}.cu-cap .tx{min-height:4.4em;font-size:14.5px}.cu-im .cgt{white-space:normal;right:6px;line-height:1.25}.cu-im .ctag,.cu-im .cgt{font-size:11px;left:6px;padding:2px 7px}.cu-im .ctag{top:6px}.cu-im .cgt{bottom:6px}}
 /* metric explainers (one pair, pretrained DINOv2) */
@@ -425,7 +431,7 @@ nav a:hover{background:#26232d;color:#fff}
 .mv.s2 .cv{stroke-dashoffset:0}.mv.s2 .pd{opacity:1}
 .mv.s3 .cv{opacity:.16}.mv.s3 .gr{opacity:1}.mv.s3 .er{stroke-dashoffset:0}
 .mv .heat{opacity:0;transition:opacity .6s}.mv.s2 .heat{opacity:.93}.mv.s3 .heat{opacity:0}
-.mv-st{position:relative;height:96px;margin-top:12px}
+.mv-st{position:relative;height:96px;margin-top:16px}
 .mv-st svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .mv .mv-st text{font:500 11.5px Inter,sans-serif;fill:var(--mute)}
 .mv-st .ed{opacity:0;transform:translateY(-14px);transition:opacity .3s var(--d,0ms),transform .5s cubic-bezier(.34,1.5,.64,1) var(--d,0ms)}
@@ -566,6 +572,7 @@ html.rm{scroll-behavior:auto}
   </div>
   <p class="note">Every pair stores RGB images, depth, object masks and poses, and dense ground-truth correspondences on the object.</p>
   <div class="cur" id="cur" aria-label="How one benchmark pair is made">
+   <h4 class="cu-h">Data generation pipeline</h4>
    <div class="cu-st">
     <div class="cu-a">
      <div class="cu-obj"><img src="assets/metrics/object.webp" alt="A scanned toy squirrel" loading="lazy"></div>
@@ -577,10 +584,14 @@ html.rm{scroll-behavior:auto}
      <small>1 of 148 held-out objects · ~2,900 materials · 1,154 HDRIs</small>
     </div>
     <div class="cu-r" aria-hidden="true"><svg viewBox="0 0 26 14"><path d="M1 7H23M17 2L23 7L17 12" fill="none" stroke="#6b6872" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-    <div class="cu-im" id="cus"><img src="assets/metrics/src.webp" alt="Source render" loading="lazy"><img class="ly dp" src="assets/metrics/depth_s.webp" alt="" loading="lazy"><img class="ly mk" src="assets/metrics/mask_s.png" alt="" loading="lazy"><span class="ctag">Source Iₛ</span><span class="cgt"></span></div>
+    <div class="cu-im" id="cus"><img src="assets/metrics/src.webp" alt="Source render" loading="lazy"><img class="ly dp" src="assets/metrics/depth_s.webp" alt="" loading="lazy"><img class="ly mk" src="assets/metrics/mask_s.png" alt="" loading="lazy"><div class="ly kp"><svg class="kpd" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><circle style="--d:0ms" cx="0.6133" cy="0.3867" r=".016" fill="hsl(0 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:35ms" cx="0.5104" cy="0.4792" r=".016" fill="hsl(138 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:70ms" cx="0.4661" cy="0.3346" r=".016" fill="hsl(275 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:105ms" cx="0.5990" cy="0.6107" r=".016" fill="hsl(52 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:140ms" cx="0.4818" cy="0.3190" r=".016" fill="hsl(190 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:175ms" cx="0.4661" cy="0.5990" r=".016" fill="hsl(328 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:210ms" cx="0.4674" cy="0.4141" r=".016" fill="hsl(105 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:245ms" cx="0.4727" cy="0.5013" r=".016" fill="hsl(242 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:280ms" cx="0.5078" cy="0.3451" r=".016" fill="hsl(20 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:315ms" cx="0.4232" cy="0.6068" r=".016" fill="hsl(158 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:350ms" cx="0.3854" cy="0.6107" r=".016" fill="hsl(295 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:385ms" cx="0.5378" cy="0.3268" r=".016" fill="hsl(72 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:420ms" cx="0.5365" cy="0.5716" r=".016" fill="hsl(210 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:455ms" cx="0.4505" cy="0.4831" r=".016" fill="hsl(348 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:490ms" cx="0.4375" cy="0.6081" r=".016" fill="hsl(125 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:525ms" cx="0.4674" cy="0.7188" r=".016" fill="hsl(262 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:560ms" cx="0.5964" cy="0.3320" r=".016" fill="hsl(40 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:595ms" cx="0.5612" cy="0.3229" r=".016" fill="hsl(178 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:630ms" cx="0.4870" cy="0.4453" r=".016" fill="hsl(315 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:665ms" cx="0.5846" cy="0.4714" r=".016" fill="hsl(92 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:700ms" cx="0.4987" cy="0.6536" r=".016" fill="hsl(230 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:735ms" cx="0.4206" cy="0.5651" r=".016" fill="hsl(8 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:770ms" cx="0.4909" cy="0.5664" r=".016" fill="hsl(145 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:805ms" cx="0.4622" cy="0.5924" r=".016" fill="hsl(282 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:840ms" cx="0.4010" cy="0.6589" r=".016" fill="hsl(60 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:875ms" cx="0.3958" cy="0.5625" r=".016" fill="hsl(198 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:910ms" cx="0.5599" cy="0.5508" r=".016" fill="hsl(335 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:945ms" cx="0.4779" cy="0.6602" r=".016" fill="hsl(112 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:980ms" cx="0.4271" cy="0.4844" r=".016" fill="hsl(250 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1015ms" cx="0.5026" cy="0.5000" r=".016" fill="hsl(28 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1050ms" cx="0.5352" cy="0.3294" r=".016" fill="hsl(165 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1085ms" cx="0.4831" cy="0.3893" r=".016" fill="hsl(302 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1120ms" cx="0.5755" cy="0.3698" r=".016" fill="hsl(80 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1155ms" cx="0.4245" cy="0.3203" r=".016" fill="hsl(218 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1190ms" cx="0.5273" cy="0.5951" r=".016" fill="hsl(355 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1225ms" cx="0.4674" cy="0.6107" r=".016" fill="hsl(132 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1260ms" cx="0.5898" cy="0.4961" r=".016" fill="hsl(270 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1295ms" cx="0.3958" cy="0.6055" r=".016" fill="hsl(48 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1330ms" cx="0.4648" cy="0.6003" r=".016" fill="hsl(185 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1365ms" cx="0.4414" cy="0.5846" r=".016" fill="hsl(322 80% 56%)" stroke="#fff" stroke-width=".005"/></svg></div><span class="ctag">Source Iₛ</span><span class="cgt"></span></div>
     <div class="cu-x" aria-hidden="true"><span title="Background">Bg</span><span title="Clutter">Clut</span><span title="Occlusion">Occ</span><span title="Position">Pos</span><span title="Pose">Pose</span><span title="Position + pose + clutter">C1</span><span title="C1 + camera viewpoint">C2</span><span title="C1 + new background">C3</span></div>
-    <div class="cu-im" id="cut"><img src="assets/metrics/tgt.webp" alt="Transformed render" loading="lazy"><img class="ly dp" src="assets/metrics/depth_t.webp" alt="" loading="lazy"><img class="ly mk" src="assets/metrics/mask_t.png" alt="" loading="lazy"><span class="ctag">Transformed Iₜ</span><span class="cgt"></span></div>
-    <svg class="cu-corr" aria-hidden="true"></svg>
+    <div class="cu-im" id="cut"><img src="assets/metrics/tgt.webp" alt="Transformed render" loading="lazy"><img class="ly dp" src="assets/metrics/depth_t.webp" alt="" loading="lazy"><img class="ly mk" src="assets/metrics/mask_t.png" alt="" loading="lazy"><div class="ly kp"><svg class="kpd" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><circle style="--d:0ms" cx="0.3859" cy="0.4300" r=".016" fill="hsl(0 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:35ms" cx="0.2380" cy="0.4985" r=".016" fill="hsl(138 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:70ms" cx="0.2388" cy="0.3435" r=".016" fill="hsl(275 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:105ms" cx="0.3893" cy="0.6749" r=".016" fill="hsl(52 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:140ms" cx="0.2467" cy="0.3297" r=".016" fill="hsl(190 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:175ms" cx="0.2224" cy="0.6102" r=".016" fill="hsl(328 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:210ms" cx="0.2397" cy="0.4248" r=".016" fill="hsl(105 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:245ms" cx="0.2059" cy="0.5111" r=".016" fill="hsl(242 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:280ms" cx="0.2597" cy="0.3607" r=".016" fill="hsl(20 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:315ms" cx="0.1942" cy="0.6052" r=".016" fill="hsl(158 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:350ms" cx="0.1686" cy="0.5980" r=".016" fill="hsl(295 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:385ms" cx="0.2753" cy="0.3463" r=".016" fill="hsl(72 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:420ms" cx="0.2810" cy="0.6046" r=".016" fill="hsl(210 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:455ms" cx="0.2227" cy="0.4905" r=".016" fill="hsl(348 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:490ms" cx="0.2039" cy="0.6108" r=".016" fill="hsl(125 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:525ms" cx="0.1388" cy="0.7186" r=".016" fill="hsl(262 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:560ms" cx="0.3309" cy="0.3630" r=".016" fill="hsl(40 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:595ms" cx="0.2898" cy="0.3459" r=".016" fill="hsl(178 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:630ms" cx="0.2520" cy="0.4609" r=".016" fill="hsl(315 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:665ms" cx="0.3553" cy="0.5155" r=".016" fill="hsl(92 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:700ms" cx="0.2112" cy="0.6716" r=".016" fill="hsl(230 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:735ms" cx="0.1942" cy="0.5636" r=".016" fill="hsl(8 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:770ms" cx="0.2325" cy="0.5837" r=".016" fill="hsl(145 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:805ms" cx="0.2164" cy="0.6020" r=".016" fill="hsl(282 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:840ms" cx="0.1774" cy="0.6491" r=".016" fill="hsl(60 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:875ms" cx="0.1975" cy="0.5566" r=".016" fill="hsl(198 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:910ms" cx="0.2388" cy="0.5830" r=".016" fill="hsl(335 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:945ms" cx="0.1707" cy="0.6676" r=".016" fill="hsl(112 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:980ms" cx="0.2179" cy="0.4873" r=".016" fill="hsl(250 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1015ms" cx="0.2107" cy="0.5158" r=".016" fill="hsl(28 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1050ms" cx="0.2739" cy="0.3486" r=".016" fill="hsl(165 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1085ms" cx="0.2398" cy="0.4018" r=".016" fill="hsl(302 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1120ms" cx="0.2874" cy="0.3981" r=".016" fill="hsl(80 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1155ms" cx="0.2268" cy="0.3235" r=".016" fill="hsl(218 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1190ms" cx="0.2651" cy="0.6251" r=".016" fill="hsl(355 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1225ms" cx="0.2243" cy="0.6225" r=".016" fill="hsl(132 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1260ms" cx="0.3420" cy="0.5421" r=".016" fill="hsl(270 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1295ms" cx="0.1738" cy="0.5957" r=".016" fill="hsl(48 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1330ms" cx="0.2229" cy="0.6112" r=".016" fill="hsl(185 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1365ms" cx="0.1972" cy="0.5875" r=".016" fill="hsl(322 80% 56%)" stroke="#fff" stroke-width=".005"/></svg></div><span class="ctag">Transformed Iₜ</span><span class="cgt"></span></div>
+    <div class="cu-tray" aria-label="Ground truth stored with every pair">
+     <div class="cu-tile" data-k="dp"><div class="mm"><div class="mi"><img src="assets/metrics/depth_s.webp" alt="" loading="lazy"></div><div class="mi"><img src="assets/metrics/depth_t.webp" alt="" loading="lazy"></div></div><span>Depth</span></div>
+     <div class="cu-tile" data-k="mk"><div class="mm"><div class="mi"><img src="assets/metrics/mask_s.png" alt="" loading="lazy"></div><div class="mi"><img src="assets/metrics/mask_t.png" alt="" loading="lazy"></div></div><span>Object masks</span></div>
+     <div class="cu-tile" data-k="kp"><div class="mm"><div class="mi"><img src="assets/metrics/src.webp" alt="" loading="lazy"><svg class="kpd" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><circle style="--d:0ms" cx="0.6133" cy="0.3867" r=".016" fill="hsl(0 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:35ms" cx="0.5104" cy="0.4792" r=".016" fill="hsl(138 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:70ms" cx="0.4661" cy="0.3346" r=".016" fill="hsl(275 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:105ms" cx="0.5990" cy="0.6107" r=".016" fill="hsl(52 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:140ms" cx="0.4818" cy="0.3190" r=".016" fill="hsl(190 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:175ms" cx="0.4661" cy="0.5990" r=".016" fill="hsl(328 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:210ms" cx="0.4674" cy="0.4141" r=".016" fill="hsl(105 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:245ms" cx="0.4727" cy="0.5013" r=".016" fill="hsl(242 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:280ms" cx="0.5078" cy="0.3451" r=".016" fill="hsl(20 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:315ms" cx="0.4232" cy="0.6068" r=".016" fill="hsl(158 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:350ms" cx="0.3854" cy="0.6107" r=".016" fill="hsl(295 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:385ms" cx="0.5378" cy="0.3268" r=".016" fill="hsl(72 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:420ms" cx="0.5365" cy="0.5716" r=".016" fill="hsl(210 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:455ms" cx="0.4505" cy="0.4831" r=".016" fill="hsl(348 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:490ms" cx="0.4375" cy="0.6081" r=".016" fill="hsl(125 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:525ms" cx="0.4674" cy="0.7188" r=".016" fill="hsl(262 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:560ms" cx="0.5964" cy="0.3320" r=".016" fill="hsl(40 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:595ms" cx="0.5612" cy="0.3229" r=".016" fill="hsl(178 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:630ms" cx="0.4870" cy="0.4453" r=".016" fill="hsl(315 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:665ms" cx="0.5846" cy="0.4714" r=".016" fill="hsl(92 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:700ms" cx="0.4987" cy="0.6536" r=".016" fill="hsl(230 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:735ms" cx="0.4206" cy="0.5651" r=".016" fill="hsl(8 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:770ms" cx="0.4909" cy="0.5664" r=".016" fill="hsl(145 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:805ms" cx="0.4622" cy="0.5924" r=".016" fill="hsl(282 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:840ms" cx="0.4010" cy="0.6589" r=".016" fill="hsl(60 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:875ms" cx="0.3958" cy="0.5625" r=".016" fill="hsl(198 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:910ms" cx="0.5599" cy="0.5508" r=".016" fill="hsl(335 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:945ms" cx="0.4779" cy="0.6602" r=".016" fill="hsl(112 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:980ms" cx="0.4271" cy="0.4844" r=".016" fill="hsl(250 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1015ms" cx="0.5026" cy="0.5000" r=".016" fill="hsl(28 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1050ms" cx="0.5352" cy="0.3294" r=".016" fill="hsl(165 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1085ms" cx="0.4831" cy="0.3893" r=".016" fill="hsl(302 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1120ms" cx="0.5755" cy="0.3698" r=".016" fill="hsl(80 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1155ms" cx="0.4245" cy="0.3203" r=".016" fill="hsl(218 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1190ms" cx="0.5273" cy="0.5951" r=".016" fill="hsl(355 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1225ms" cx="0.4674" cy="0.6107" r=".016" fill="hsl(132 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1260ms" cx="0.5898" cy="0.4961" r=".016" fill="hsl(270 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1295ms" cx="0.3958" cy="0.6055" r=".016" fill="hsl(48 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1330ms" cx="0.4648" cy="0.6003" r=".016" fill="hsl(185 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1365ms" cx="0.4414" cy="0.5846" r=".016" fill="hsl(322 80% 56%)" stroke="#fff" stroke-width=".005"/></svg></div><div class="mi"><img src="assets/metrics/tgt.webp" alt="" loading="lazy"><svg class="kpd" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><circle style="--d:0ms" cx="0.3859" cy="0.4300" r=".016" fill="hsl(0 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:35ms" cx="0.2380" cy="0.4985" r=".016" fill="hsl(138 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:70ms" cx="0.2388" cy="0.3435" r=".016" fill="hsl(275 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:105ms" cx="0.3893" cy="0.6749" r=".016" fill="hsl(52 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:140ms" cx="0.2467" cy="0.3297" r=".016" fill="hsl(190 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:175ms" cx="0.2224" cy="0.6102" r=".016" fill="hsl(328 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:210ms" cx="0.2397" cy="0.4248" r=".016" fill="hsl(105 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:245ms" cx="0.2059" cy="0.5111" r=".016" fill="hsl(242 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:280ms" cx="0.2597" cy="0.3607" r=".016" fill="hsl(20 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:315ms" cx="0.1942" cy="0.6052" r=".016" fill="hsl(158 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:350ms" cx="0.1686" cy="0.5980" r=".016" fill="hsl(295 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:385ms" cx="0.2753" cy="0.3463" r=".016" fill="hsl(72 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:420ms" cx="0.2810" cy="0.6046" r=".016" fill="hsl(210 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:455ms" cx="0.2227" cy="0.4905" r=".016" fill="hsl(348 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:490ms" cx="0.2039" cy="0.6108" r=".016" fill="hsl(125 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:525ms" cx="0.1388" cy="0.7186" r=".016" fill="hsl(262 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:560ms" cx="0.3309" cy="0.3630" r=".016" fill="hsl(40 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:595ms" cx="0.2898" cy="0.3459" r=".016" fill="hsl(178 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:630ms" cx="0.2520" cy="0.4609" r=".016" fill="hsl(315 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:665ms" cx="0.3553" cy="0.5155" r=".016" fill="hsl(92 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:700ms" cx="0.2112" cy="0.6716" r=".016" fill="hsl(230 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:735ms" cx="0.1942" cy="0.5636" r=".016" fill="hsl(8 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:770ms" cx="0.2325" cy="0.5837" r=".016" fill="hsl(145 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:805ms" cx="0.2164" cy="0.6020" r=".016" fill="hsl(282 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:840ms" cx="0.1774" cy="0.6491" r=".016" fill="hsl(60 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:875ms" cx="0.1975" cy="0.5566" r=".016" fill="hsl(198 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:910ms" cx="0.2388" cy="0.5830" r=".016" fill="hsl(335 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:945ms" cx="0.1707" cy="0.6676" r=".016" fill="hsl(112 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:980ms" cx="0.2179" cy="0.4873" r=".016" fill="hsl(250 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1015ms" cx="0.2107" cy="0.5158" r=".016" fill="hsl(28 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1050ms" cx="0.2739" cy="0.3486" r=".016" fill="hsl(165 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1085ms" cx="0.2398" cy="0.4018" r=".016" fill="hsl(302 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1120ms" cx="0.2874" cy="0.3981" r=".016" fill="hsl(80 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1155ms" cx="0.2268" cy="0.3235" r=".016" fill="hsl(218 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1190ms" cx="0.2651" cy="0.6251" r=".016" fill="hsl(355 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1225ms" cx="0.2243" cy="0.6225" r=".016" fill="hsl(132 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1260ms" cx="0.3420" cy="0.5421" r=".016" fill="hsl(270 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1295ms" cx="0.1738" cy="0.5957" r=".016" fill="hsl(48 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1330ms" cx="0.2229" cy="0.6112" r=".016" fill="hsl(185 80% 56%)" stroke="#fff" stroke-width=".005"/><circle style="--d:1365ms" cx="0.1972" cy="0.5875" r=".016" fill="hsl(322 80% 56%)" stroke="#fff" stroke-width=".005"/></svg></div></div><span>Point matches</span></div>
+    </div>
    </div>
    <div class="cu-cap"><span class="n">1</span><span class="tx">&nbsp;</span><button type="button" class="replay" id="cureplay" aria-label="Replay how a pair is made">↻ Replay</button></div>
   </div>
@@ -689,9 +700,9 @@ html.rm{scroll-behavior:auto}
 
 <section class="band night" id="real">
  <div class="wrap">
-  <div class="intro"><h2>Real-world results</h2><p style="color:#a9a5b2">Real photos, never seen in training, all read the same way. The source object is coloured from left to right, and every pixel of the object in another photo takes the colour of its best feature match: a clean gradient means correct correspondences. Left of the line, the pretrained backbone; right, <span style="color:#ff8a70;font-weight:600">EquiIPped</span>.</p></div>
+  <div class="intro"><h2>Real-world results</h2><p style="color:#a9a5b2">EquiIPped is post-trained only on synthetic renders; its equivariance carries over to real photos it has never seen. The source object is coloured from left to right, and every pixel of the object in another photo takes the colour of its best feature match: a clean gradient means correct correspondences. Left of the line, the pretrained backbone; right, <span style="color:#ff8a70;font-weight:600">EquiIPped</span>.</p></div>
 
-  <div class="rsub first"><span class="num">1</span><div><h3>Real-world captures</h3><p>Two everyday objects photographed with a phone: moved, partly hidden, then surrounded by clutter.</p></div></div>
+  <div class="rsub first" style="grid-template-columns:minmax(0,1fr)"><div><h3>Real-world captures</h3><p>Two everyday objects photographed with a phone: moved, partly hidden, then surrounded by clutter.</p></div></div>
   <div class="ctrl">
    <div class="seg" id="bb" role="group" aria-label="Backbone"></div>
    <div class="seg" id="ob" role="group" aria-label="Object"></div>
@@ -699,20 +710,6 @@ html.rm{scroll-behavior:auto}
   </div>
   <div class="strip" id="strip"></div>
 
-  <div class="rsub"><span class="num">2</span><div><h3>ORIDa: the points and the whole object</h3><p>ORIDa is a public dataset of real photos in which an object is moved within its scene or placed in a different one, with annotated object masks. Each example shows both levels: where the object's points land, and how strongly every pixel of the other photo resembles the source object (white: the true outline).</p></div></div>
-  <div class="ctrl">
-   <div class="seg" id="obb" role="group" aria-label="Backbone for ORIDa examples"></div>
-   <div class="seg" id="oex" role="group" aria-label="ORIDa example"></div>
-   <span class="hint">Drag either photo; both move together</span>
-  </div>
-  <div class="ovis" id="ovis"></div>
-  <p class="note" id="osel"></p>
-
-  <div class="rsub"><span class="num">3</span><div><h3>ORIDa: evaluation set</h3><p>Averages over every pair in our ORIDa evaluation set, in both kinds: objects moved within their scene, and objects placed in a different scene. Point error against RoMa pseudo ground truth; object localisation against the annotated masks. Bars show 95% bootstrap intervals.</p></div></div>
-  <div class="seg" id="ors" role="group" aria-label="ORIDa pair type"></div>
-  <div class="orw" id="orw"></div>
-  <div class="key" id="orkey"></div>
-  <p class="note" id="ornote"></p>
  </div>
 </section>
 
@@ -859,8 +856,8 @@ const PAIRS={background:["background_000106","background_004810","background_004
 const TF=[["background","Background","new wall, floor and lighting"],["position","Position","the object moves across the floor"],["pose","Pose","the object turns by 30–75°"],["occlusion","Occlusion","an occluder hides 20–70% of the object"],["clutter","Clutter","7–10 distractor objects are added"],["combo_clutter_position_pose","C1","position, pose and clutter together"],["combo_clutter_position_pose_viewpoint","C2","C1 plus a camera viewpoint change"],["combo_clutter_background_position_pose","C3","C1 plus a new background"]];
 const FULL={C1:"Position + Pose + Clutter",C2:"C1 + camera viewpoint change",C3:"C1 + new background"};
 let tf="pose",ptok=0;
-const pdesc=()=>{const t=TF.find(x=>x[0]===tf);return `<b>${t[1]}${FULL[t[1]]?` (${FULL[t[1]]})`:""}</b>: ${t[2]}. Source on the left, transformed on the right.`};
-const phtml=()=>PAIRS[tf].map(j=>`<div class="pair"><img src="assets/pairs/${j}_0.webp" alt="Source" loading="lazy" decoding="async"><img src="assets/pairs/${j}_1.webp" alt="Transformed" loading="lazy" decoding="async"></div>`).join("");
+const pdesc=()=>{const t=TF.find(x=>x[0]===tf);return `<b>${t[1]}${FULL[t[1]]?` (${FULL[t[1]]})`:""}</b>: ${t[2]}.`};
+const phtml=()=>PAIRS[tf].map(j=>`<div class="pair"><figure><img src="assets/pairs/${j}_0.webp" alt="Source" loading="lazy" decoding="async"><span class="pl">Source</span></figure><figure><img src="assets/pairs/${j}_1.webp" alt="Transformed" loading="lazy" decoding="async"><span class="pl">Transformed</span></figure></div>`).join("");
 const drawPairs=anim=>{const my=++ptok,pe=$("#pairs"),de=$("#tfd");
  if(!anim||RM){de.innerHTML=pdesc();pe.innerHTML=phtml();return}
  const pre=Promise.all(PAIRS[tf].flatMap(j=>[0,1].map(v=>{const i=new Image();i.src=`assets/pairs/${j}_${v}.webp`;return i.decode().catch(()=>{})})));
@@ -886,22 +883,23 @@ const caption=(root,CAP,tl)=>i=>{const n=root.querySelector(".n"),tx=root.queryS
 const reset=(el,cls)=>{el.classList.add("nt");el.classList.remove(...cls);el.offsetWidth;el.classList.remove("nt")};
 fetch(MP+"metrics.json").then(r=>r.json()).then(MJ=>{
 /* 1. curation */
-{const cur=$("#cur"),st=cur.querySelector(".cu-st"),sv=cur.querySelector(".cu-corr"),chips=[...cur.querySelectorAll(".cu-x span")],gts=[...cur.querySelectorAll(".cu-im .cgt")],tl=timeline();
+{const cur=$("#cur"),chips=[...cur.querySelectorAll(".cu-x span")],gts=[...cur.querySelectorAll(".cu-im .cgt")],tiles=[...cur.querySelectorAll(".cu-tile")],tl=timeline();
  const cap=caption(cur.querySelector(".cu-cap"),["Pick an object never used in training, wall and floor materials, and an HDRI light.","Render the source view Iₛ: the object at a fixed position and pose.","Apply an identity-preserving transformation and render Iₜ from the same scene.","Store ground truth for both views: depth, object masks and 2,000 point matches."],tl);
- const lines=grow=>{const r=st.getBoundingClientRect(),a=$("#cus").getBoundingClientRect(),b=$("#cut").getBoundingClientRect();sv.setAttribute("viewBox",`0 0 ${r.width} ${r.height}`);
-  sv.innerHTML=MJ.corr.map(([xa,ya,xb,yb],n)=>{const x1=a.left-r.left+xa*a.width,y1=a.top-r.top+ya*a.height,x2=b.left-r.left+xb*b.width,y2=b.top-r.top+yb*b.height,L=Math.hypot(x2-x1,y2-y1).toFixed(1),c=`hsl(${(n*137.5)%360} 78% 56%)`;
-   return `<g style="--d:${n*30}ms"><line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c}" stroke-width="1.4" stroke-opacity=".85" stroke-dasharray="${L}" style="stroke-dashoffset:${grow?L:0}"/><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="2.6" fill="${c}" stroke="#fff" stroke-width=".8"/><circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="2.6" fill="${c}" stroke="#fff" stroke-width=".8"/></g>`}).join("");
-  if(grow){sv.getBoundingClientRect();sv.querySelectorAll("line").forEach(l=>l.style.strokeDashoffset=0)}};
- const gt=t=>gts.forEach(g=>g.textContent=t);
- const play=()=>{tl.stop();reset(cur,["s1","s2","s3","s4","bg2","gt","dp","mk","cr"]);chips.forEach(c=>c.classList.remove("on"));sv.innerHTML="";gt("");
+ const gt=t=>gts.forEach(g=>{g.classList.toggle("on",!!t);if(t)g.textContent=t});
+ /* one modality fills both photos, then shrinks into its tile in the tray (FLIP) */
+ const fly=k=>{const tile=tiles.find(x=>x.dataset.k===k),mi=[...tile.querySelectorAll(".mi")],big=[$("#cus"),$("#cut")];
+  mi.forEach((m,i)=>{const B=big[i].getBoundingClientRect(),M=m.getBoundingClientRect();m.style.transition="none";m.style.zIndex=5;m.style.opacity=1;
+   m.style.transform=`translate(${B.left-M.left}px,${B.top-M.top}px) scale(${B.width/M.width})`});
+  tile.offsetWidth;tile.classList.add("on");cur.classList.remove(k);gt("");
+  mi.forEach((m,i)=>{m.style.transition=`transform .9s cubic-bezier(.55,0,.2,1) ${i*90}ms`;m.style.transform="none";tl.later(1100,()=>{m.style.zIndex="";m.style.opacity=""})})};
+ const play=()=>{tl.stop();reset(cur,["s1","s2","s3","s4","bg2","gt","dp","mk","kp"]);chips.forEach(c=>c.classList.remove("on"));gt("");
+  tiles.forEach(t=>{t.classList.remove("on");t.querySelectorAll(".mi").forEach(m=>{m.style.transition="none";m.style.transform="";m.style.zIndex="";m.style.opacity=""})});
   cap(0);cur.classList.add("s1");
   tl.later(2200,()=>{cap(1);cur.classList.add("s2")});
   tl.later(4400,()=>{cap(2);cur.classList.add("s3");chips.forEach((c,i)=>tl.later(300+i*210,()=>{chips.forEach(x=>x.classList.remove("on"));c.classList.add("on")}));
    tl.later(300+8*210,()=>cur.classList.add("bg2"));tl.later(300+8*210+500,()=>cur.classList.add("s4"))});
-  tl.later(8600,()=>{cap(3);gt("depth");cur.classList.add("gt","dp")});
-  tl.later(10000,()=>{cur.classList.remove("dp");cur.classList.add("mk");gt("object mask")});
-  tl.later(11400,()=>{cur.classList.remove("mk");gt("point matches (40 of 2,000 drawn)");cur.classList.add("cr");lines(true)})};
- new ResizeObserver(()=>{if(cur.classList.contains("cr"))lines(false)}).observe(st);
+  [["dp","depth"],["mk","object masks"],["kp","point matches (40 of 2,000 shown)"]].forEach(([k,lab],n)=>{const t=8600+n*2200;
+   tl.later(t,()=>{if(!n)cap(3);cur.classList.add("gt",k);gt(lab)});tl.later(t+1500,()=>fly(k))})};
  $("#cureplay").onclick=play;onView(cur,play)}
 
 /* shared: the two images of the pair inside one 1000×460 svg (Iₛ at x 0, Iₜ at x 540) */
@@ -920,11 +918,11 @@ const P=(x,y,o)=>[(o||0)+x*460,y*460];
   h+=`<circle class="sd" style="--d:${d}ms" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="8" fill="${col(i)}" stroke="#fff" stroke-width="2.5"/><circle class="pd" style="--d:${d+500}ms" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="8" fill="${col(i)}" stroke="#fff" stroke-width="2.5"/>`});
  frame2(sv,"mva",`<g style="filter:drop-shadow(0 0 2px rgba(0,0,0,.55))">${h}</g>`);
  const avg=pts.reduce((s,p)=>s+p.err_pct,0)/pts.length,MX=35;
- const strip=()=>{const W=ss.clientWidth||400,L=10,R=12,x=v=>L+(W-L-R)*v/MX,y0=52;
+ const strip=()=>{const W=ss.clientWidth||400,L=10,R=12,x=v=>L+(W-L-R)*v/MX,y0=58;
   ss.innerHTML=`<line x1="${L}" x2="${W-R}" y1="${y0}" y2="${y0}" stroke="#d9d6dd"/>`+[0,10,20,30].map(t=>`<line x1="${x(t)}" x2="${x(t)}" y1="${y0}" y2="${y0+5}" stroke="#b9b5bf"/><text x="${x(t)}" y="${y0+19}" text-anchor="middle">${t}%</text>`).join("")+
-   `<text x="${L}" y="${y0+35}">error of each point, % of image size</text>`+
-   pts.map((p,i)=>`<circle class="ed" style="--d:${i*45}ms" cx="${x(p.err_pct).toFixed(1)}" cy="${y0-9-(i%3)*9}" r="5.5" fill="${col(i)}" stroke="#fff" stroke-width="1.5"/>`).join("")+
-   `<g class="mm"><line x1="${x(avg)}" x2="${x(avg)}" y1="12" y2="${y0+3}" stroke="var(--ink)" stroke-width="2"/><text x="${x(avg)+7}" y="22">average = APE ${avg.toFixed(1)}%</text></g>`};
+   `<text x="${L}" y="${y0+33}">error of each point, % of image size</text>`+
+   pts.map((p,i)=>`<circle class="ed" style="--d:${i*45}ms" cx="${x(p.err_pct).toFixed(1)}" cy="${y0-9-(i%3)*8}" r="5" fill="${col(i)}" stroke="#fff" stroke-width="1.5"/>`).join("")+
+   `<g class="mm"><line x1="${x(avg)}" x2="${x(avg)}" y1="21" y2="${y0}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M${x(avg)-5} 17L${x(avg)+5} 17L${x(avg)} 23Z" fill="var(--ink)"/><text x="${Math.min(W-R-70,Math.max(L+70,x(avg)))}" y="12" text-anchor="middle">average = APE ${avg.toFixed(1)}%</text></g>`};
  strip();new ResizeObserver(strip).observe(ss);
  const play=()=>{tl.stop();reset(mv,["s1","s2","s3","s4"]);cap(0);mv.classList.add("s1");
   tl.later(1700,()=>{cap(1);mv.classList.add("s2")});tl.later(4300,()=>{cap(2);mv.classList.add("s3")});tl.later(6600,()=>{cap(3);mv.classList.add("s4")})};
@@ -1231,61 +1229,8 @@ if(!RM)onView(board,()=>{bSeen=true;dumb(board,"play")});
 if(RM||!("IntersectionObserver" in window)){seen=bSeen=true;dumb(board,"final")}
 }
 
-/* ---- real world: ORIDa, pretrained -> EquiIPped per backbone (APE, IoU-AUC; value, 95% CI low, high) ---- */
-{
-const OR={"all":[823,{"dinov2":[[3.2,3.01,3.4],[38.4,37.9,38.8]],"3dce":[[1.87,1.68,2.08],[29.9,29.5,30.3]],"snd":[[2.75,2.55,2.94],[42.9,42.3,43.5]],"ours":[[1.69,1.52,1.88],[46.1,45.4,46.7]],"dinov3":[[2.26,2.09,2.46],[50.4,49.7,50.9]],"ours_v3":[[1.91,1.73,2.12],[46.6,45.8,47.2]],"vjepa":[[2.66,2.48,2.87],[28.7,28.2,29.2]],"ours_vj":[[1.98,1.78,2.2],[42.4,41.6,43.1]]}],"scene":[381,{"dinov2":[[4.61,4.29,4.95],[38.8,38.1,39.4]],"3dce":[[3.18,2.82,3.62],[29.0,28.3,29.8]],"snd":[[4.36,4.03,4.72],[44.0,43.2,44.8]],"ours":[[2.91,2.58,3.31],[46.3,45.4,47.2]],"dinov3":[[3.56,3.24,3.95],[50.9,50.1,51.8]],"ours_v3":[[3.22,2.88,3.65],[47.6,46.6,48.5]],"vjepa":[[4.2,3.87,4.58],[27.2,26.3,28.0]],"ours_vj":[[3.52,3.13,4.0],[40.0,38.8,41.1]]}],"moved":[442,{"dinov2":[[2.17,2.03,2.34],[38.1,37.5,38.7]],"3dce":[[0.91,0.85,0.99],[30.6,30.1,31.2]],"snd":[[1.57,1.46,1.67],[41.9,41.1,42.7]],"ours":[[0.8,0.73,0.88],[45.8,44.9,46.8]],"dinov3":[[1.31,1.24,1.39],[49.9,49.1,50.7]],"ours_v3":[[0.95,0.86,1.07],[45.7,44.7,46.7]],"vjepa":[[1.54,1.44,1.64],[30.1,29.5,30.7]],"ours_vj":[[0.86,0.77,0.96],[44.4,43.4,45.4]]}]};
-const OB=[["DINOv2","dinov2","ours"],["DINOv3","dinov3","ours_v3"],["V-JEPA 2.1","vjepa","ours_vj"]];
-const SPL=[["All pairs","all"],["Object moved, same scene","moved"],["Different scene","scene"]];
-let sp="all",oSeen=false;const wrap=$("#orw");
-const rel=(a,b)=>(b-a)/a*100,pc=v=>`${v>=0?"+":"−"}${Math.abs(Math.round(v))}%`;
-const draw=mode=>{const [n,d]=OR[sp];
- wrap.innerHTML=[["Point error · APE %","← lower is better",0,2],["Object localisation · IoU-AUC %","higher is better →",1,1]].map(([h,s,m,dec])=>{
-  const all=Object.values(d).flatMap(r=>[r[m][1],r[m][2]]),lo=m?Math.floor((Math.min(...all)-3)/10)*10:0,hi=m?Math.ceil((Math.max(...all)+3)/10)*10:Math.max(...all)*1.08;
-  const x=v=>+((v-lo)/(hi-lo)*100).toFixed(2),ci=(r,c)=>`<div class="ci${c}" style="left:${x(r[1])}%;width:${(x(r[2])-x(r[1])).toFixed(2)}%"></div>`;
-  return `<div><h4>${h}<small>${s}</small></h4>`+OB.map(([lab,k,o])=>{const a=d[k][m][0],b=d[o][m][0],neg=m?b<a:b>a;
-   const ex=k==="dinov2"?`<div class="dot b" style="left:${x(d["3dce"][m][0])}%" title="3DCorrEnhance ${d["3dce"][m][0]}"></div><div class="dot b c" style="left:${x(d.snd[m][0])}%" title="Splat-and-Distill ${d.snd[m][0]}"></div>`:"";
-   return drow(lab,x,a,b,dec,pc(rel(a,b)),neg,ex,ci(d[k][m]," p")+ci(d[o][m],""),`Pretrained ${lab}: ${a} [${d[k][m][1]}–${d[k][m][2]}]`,`EquiIPped: ${b} [${d[o][m][1]}–${d[o][m][2]}]`)}).join("")+`</div>`}).join("");
- $("#orkey").innerHTML=`<span><i style="background:#8f8b97"></i>Pretrained</span><span><i style="background:var(--acc)"></i>EquiIPped (ours)</span><span><i style="background:var(--night);border:2px solid #8f8b97;border-radius:2px"></i>3DCorrEnhance</span><span><i style="background:var(--night);border:2px solid #8f8b97"></i>Splat-and-Distill</span><span>Bars: 95% intervals</span>`;
- /* the note states what the numbers show, including where EquiIPped is worse */
- const up=[],down=[];OB.forEach(([lab,k,o])=>{const a=d[k][1][0],b=d[o][1][0];(b>=a?up:down).push([lab,a,b])});
- const apeAll=OB.every(([,k,o])=>d[o][0][0]<d[k][0][0]),apes=OB.map(([,k,o])=>Math.round(-rel(d[k][0][0],d[o][0][0])));
- $("#ornote").innerHTML=(apeAll?`Point error falls for every backbone (by ${Math.min(...apes)}–${Math.max(...apes)}%). `:"")+
-  (up.length?`Object localisation rises for ${up.map(([l,a,b])=>`${l} (${pc(rel(a,b))})`).join(" and ")}`:"")+
-  (down.length?`${up.length?", but ":"Object localisation "}<b>falls for ${down.map(([l,a,b])=>`${l} (${a} → ${b})`).join(" and ")}</b>: pretrained ${down.map(x=>x[0]).join(" and ")} is already the strongest localiser on these photos, and post-training does not keep that edge.`:".");
- dumb(wrap,mode)};
-tabs($("#ors"),SPL,sp,k=>{if(k===sp)return;sp=k;draw(oSeen?"play":RM?"final":"pre")});
-draw(RM?"final":"pre");
-
-/* ORIDa examples (assets/orida, video/build_orida_assets.py): the source, then the other photo twice -- where the
-   object's points land, and the object map -- each a wipe from pretrained to EquiIPped; one wipe line drives both */
-const OF=[["DINOv2","dinov2"],["DINOv3","dinov3"],["V-JEPA 2.1","vjepa21"]];
-const OX=[["Clock","0"],["Toy plane","1"]];
-let of="dinov2",ox="0",vSeen=false,vtok=0;const box=$("#ovis");
-const fname=()=>OF.find(f=>f[1]===of)[0];
-const owipe=(kind,lab)=>`<div class="wipe" tabindex="0" role="slider" aria-label="${lab}: drag to compare pretrained ${fname()} (left) with EquiIPped (right)" aria-valuemin="0" aria-valuemax="100" style="aspect-ratio:1"><img class="a" src="assets/orida/${ox}_${of}_base_${kind}.webp" alt="Pretrained ${fname()}: ${lab}"><img class="b" src="assets/orida/${ox}_${of}_ours_${kind}.webp" alt="EquiIPped: ${lab}"><div class="bar"></div><div class="knob"></div><span class="tag l">Pretrained</span><span class="tag r">Ours</span></div>`;
-const oCut=c=>box.querySelectorAll(".wipe").forEach(w=>{w.style.setProperty("--cut",c+"%");w.setAttribute("aria-valuenow",Math.round(100-c));w.querySelector(".tag.l").style.opacity=c>16?1:0;w.querySelector(".tag.r").style.opacity=c<84?1:0});
-/* sweep: all pretrained -> all EquiIPped (objects sit anywhere in the frame, so a fixed middle split could hide one side) */
-const oPlay=()=>{const my=++vtok;if(RM||!vSeen){oCut(RM||vSeen?0:100);return}oCut(100);const t0=performance.now()+400;
- const f=now=>{if(my!==vtok)return;const t=now-t0;oCut(100*(1-easeIO(Math.min(1,Math.max(0,t/1800)))));if(t<1800)requestAnimationFrame(f)};requestAnimationFrame(f)};
-const oBuild=()=>{box.innerHTML=`<figure><div class="ph"><img src="assets/orida/${ox}_src.webp" alt="Source photo, object coloured left to right"></div><figcaption class="cap">Source photo<small>object coloured left to right</small></figcaption></figure>`+
- `<figure>${owipe("corr","where the points land")}<figcaption class="cap">Other photo: points<small>each pixel takes its match's colour</small></figcaption></figure>`+
- `<figure>${owipe("obj","object map")}<figcaption class="cap">Other photo: whole object<small>similarity to the source object</small></figcaption></figure>`;
- return Promise.all([...box.querySelectorAll("img")].map(i=>i.decode().catch(()=>{})))};
-const oShow=()=>{vtok++;box.style.opacity=RM?1:.25;setTimeout(()=>oBuild().then(()=>{box.style.opacity=1;oPlay()}),RM?0:200)};
-box.style.transition="opacity .25s";
-const oFrom=e=>{const w=e.target.closest(".wipe");if(!w)return;vtok++;const r=w.getBoundingClientRect();oCut(Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)))};
-box.addEventListener("pointerdown",e=>{const w=e.target.closest(".wipe");if(!w)return;oFrom(e);w.setPointerCapture(e.pointerId)});
-box.addEventListener("pointermove",e=>{if(e.buttons)oFrom(e)});
-box.addEventListener("keydown",e=>{const w=e.target.closest(".wipe");if(!w||!["ArrowLeft","ArrowRight"].includes(e.key))return;e.preventDefault();vtok++;const c=parseFloat(w.style.getPropertyValue("--cut"))||0;oCut(Math.max(0,Math.min(100,c+(e.key==="ArrowLeft"?-5:5))))});
-tabs($("#obb"),OF,of,k=>{if(k===of)return;of=k;oShow()});
-tabs($("#oex"),OX,ox,k=>{if(k===ox)return;ox=k;oShow()});
-oBuild().then(oPlay);
-$("#osel").innerHTML=`<b>Selected examples</b>, picked by hand for a clear picture from the ORIDa evaluation pairs where EquiIPped improves both point error and object localisation for DINOv2 and V-JEPA 2.1 (about two thirds of them). The averages over all pairs follow.`;
-
-reveal($("#real"),".intro,.rsub,.ctrl,#strip,#ovis,#osel,#ors,#orw,#orkey,#ornote",null,e=>{if(e.id==="strip")realSweep();if(e.id==="ovis"){vSeen=true;oPlay()}});
-if(!RM)onView(wrap,()=>{oSeen=true;dumb(wrap,"play")});
-if(RM||!("IntersectionObserver" in window)){oSeen=vSeen=true;dumb(wrap,"final");oPlay()}
-}
+/* ---- real world: reveal; the capture strip sweeps when it comes into view ---- */
+reveal($("#real"),".intro,.rsub,.ctrl,#strip",null,e=>{if(e.id==="strip")realSweep()});
 
 
 /* live reload while developing on localhost: reloads when index.html changes */
