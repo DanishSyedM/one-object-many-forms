@@ -499,6 +499,7 @@ footer a{color:inherit;text-decoration:none;transition:color .25s}footer a:hover
 .copy:disabled{opacity:.45;cursor:not-allowed}
 .bibsoon{background:var(--night);color:#a9a5b2;border-radius:14px;padding:26px 24px;font:14.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
 .bibsoon b{color:#ecebef;font-weight:600}
+pre.bibsoon{margin:0;color:#ecebef;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.5px}
 @media(max-width:900px){.intro{grid-template-columns:minmax(0,1fr)}.losses{grid-template-columns:repeat(2,minmax(0,1fr))}.pairs{grid-template-columns:repeat(2,minmax(0,1fr))}.pairs .pair:nth-child(3){display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(3){border-left:0;padding-left:0}.stat:nth-child(n+3){border-top:1px solid #2a2731}}
 @media(max-width:600px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.losses,.pairs{grid-template-columns:minmax(0,1fr)}.pairs .pair:nth-child(3){display:grid}.row{grid-template-columns:minmax(0,1fr) 6.5em}.row .track{grid-column:1/-1;grid-row:2}.crow,.heads{grid-template-columns:minmax(0,1fr)}.crow{gap:6px}.heads div:first-child{display:none}.stats{grid-template-columns:minmax(0,1fr)}.stat+.stat{border-left:0;padding-left:0;border-top:1px solid #2a2731}}
 html.rm{scroll-behavior:auto}
@@ -527,11 +528,7 @@ html.rm{scroll-behavior:auto}
     <div class="eq">* Equal contribution</div>
    </div>
    <div class="btns">
-    <a class="btn" role="link" aria-disabled="true" title="Coming soon">Paper<small>soon</small></a>
-    <a class="btn ghost" role="link" aria-disabled="true" title="Coming soon">Code<small>soon</small></a>
-    <a class="btn ghost" role="link" aria-disabled="true" title="Coming soon">Demo<small>soon</small></a>
-    <a class="btn ghost" role="link" aria-disabled="true" title="Coming soon">Models<small>soon</small></a>
-    <a class="btn ghost" href="#bibtex" title="Coming soon">BibTeX<small>soon</small></a>
+    <a class="btn" id="paperlink" role="link" aria-disabled="true">Paper</a>
    </div>
   </div>
   <div class="prob" id="prob">
@@ -715,8 +712,14 @@ html.rm{scroll-behavior:auto}
 
 <section class="band" id="bibtex">
  <div class="wrap">
-  <div class="bibh"><h2>BibTeX</h2></div>
-  <div class="bibsoon">Coming soon.</div>
+  <div class="bibh"><h2>BibTeX</h2><button type="button" class="replay" id="bibcopy" aria-label="Copy the BibTeX entry">Copy</button></div>
+  <pre class="bibsoon" id="bibtxt">@misc{danish2026oneobject,
+  title         = {One Object, Many Forms: Equivariant Object Representations in Vision Foundation Models via Post-Training},
+  author        = {Syed Mohammed Danish and Rishubh Parihar and R. Venkatesh Babu},
+  year          = {2026},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV}
+}</pre>
  </div>
 </section>
 
@@ -1233,6 +1236,8 @@ if(RM||!("IntersectionObserver" in window)){seen=bSeen=true;dumb(board,"final")}
 reveal($("#real"),".intro,.rsub,.ctrl,#strip",null,e=>{if(e.id==="strip")realSweep()});
 
 
+/* BibTeX: copy to clipboard */
+{const b=$("#bibcopy");b.onclick=()=>navigator.clipboard.writeText($("#bibtxt").textContent).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1600)},()=>{})}
 /* live reload while developing on localhost: reloads when index.html changes */
 if(["localhost","127.0.0.1"].includes(location.hostname)){let last=null;setInterval(async()=>{try{const r=await fetch(location.pathname,{method:"HEAD",cache:"no-store"});const m=r.headers.get("Last-Modified");if(last&&m&&m!==last)location.reload();last=m}catch(e){}},1000)}
 }
